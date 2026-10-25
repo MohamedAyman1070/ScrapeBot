@@ -61,5 +61,13 @@ public class Bot
     {
         return _locator.Find(selector);
     }
+    public IEnumerable<IElement> FindAll(string selector)
+    {
+        return _locator.FindMany(selector);
+    }
     
+    public string GetPageSource()
+    {
+        return _browserDriver.GetPageSource();
+    }
 }

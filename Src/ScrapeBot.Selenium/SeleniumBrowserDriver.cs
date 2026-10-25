@@ -74,5 +74,9 @@ public class SeleniumBrowserDriver : IBrowserDriver
     {
         return Driver;
     }
-   
+
+    public string GetPageSource()
+    {
+        return Driver.PageSource;
+    }
 }
