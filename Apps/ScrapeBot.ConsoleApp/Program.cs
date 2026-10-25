@@ -35,3 +35,9 @@ bot.Navigate(URL3);
 System.Threading.Thread.Sleep(2000);
 bot.Find(".nav-input.nav-progressive-attribute").Type("laptop");
 bot.Find("id=nav-search-submit-button").Click();
+var div = bot.Find(".s-title-instructions-style");
+
+var anchor = div.Find(".a-link-normal");
+Console.WriteLine("URL = " + anchor.GetAttribute("href"));
+var h2 = anchor.Find("xpath=//h2");
+Console.WriteLine("Text = " + h2.GetText());
