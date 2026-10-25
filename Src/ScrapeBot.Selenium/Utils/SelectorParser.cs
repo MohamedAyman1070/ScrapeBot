@@ -10,6 +10,7 @@ namespace ScrapeBot.Selenium
             if (selector.StartsWith("css="))    return By.CssSelector(selector[4..]);
             if (selector.StartsWith("id="))     return By.Id(selector[3..]);
             if (selector.StartsWith("text="))   return By.XPath($"//*[text()='{selector[5..]}']");
+            if(selector.StartsWith("name="))    return By.TagName(selector[5..]);
             return By.CssSelector(selector);    // default
         }
     }
