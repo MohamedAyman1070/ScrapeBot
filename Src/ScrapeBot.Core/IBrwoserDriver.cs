@@ -21,5 +21,7 @@ namespace ScrapeBot.Core
         
         public byte[] TakeScreenshot();
 
+        public string GetPageSource();
+
     }
 }
