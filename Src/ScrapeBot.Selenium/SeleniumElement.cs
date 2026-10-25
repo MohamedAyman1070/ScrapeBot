@@ -12,6 +12,16 @@ namespace ScrapeBot.Selenium
             _element.Click();
         }
 
+        public IElement Find(string selector)
+        {
+            return new SeleniumElement(_element.FindElement(SelectorParser.Parse(selector)));
+        }
+
+        public IEnumerable<IElement> FindMany(string selector)
+        {
+            return _element.FindElements(SelectorParser.Parse(selector)).Select(e => (IElement)new SeleniumElement(e)).ToList();
+        }
+
         public string? GetAttribute(string attributeName)
         {
             return _element.GetAttribute(attributeName);

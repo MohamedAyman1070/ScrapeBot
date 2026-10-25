@@ -13,7 +13,7 @@ namespace ScrapeBot.Selenium
         }
         public IElement Find(string selector)
         {
-            var element = _browserDriver.GetDriver().FindElement(SelectorParser(selector));
+            var element = _browserDriver.GetDriver().FindElement(SelectorParser.Parse(selector));
             return new SeleniumElement(element);
         }
 
@@ -22,13 +22,6 @@ namespace ScrapeBot.Selenium
             throw new NotImplementedException();
         }
 
-        private By SelectorParser(string selector)
-        {
-            if (selector.StartsWith("xpath="))  return By.XPath(selector[6..]);
-            if (selector.StartsWith("css="))    return By.CssSelector(selector[4..]);
-            if (selector.StartsWith("id="))     return By.Id(selector[3..]);
-            if (selector.StartsWith("text="))   return By.XPath($"//*[text()='{selector[5..]}']");
-            return By.CssSelector(selector);    // default
-        }
+       
     }
 }
