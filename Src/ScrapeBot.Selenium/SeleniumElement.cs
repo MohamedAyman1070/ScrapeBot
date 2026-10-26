@@ -27,9 +27,14 @@ namespace ScrapeBot.Selenium
             return _element.GetAttribute(attributeName);
         }
 
-        public string GetText()
+        public string? GetScopeHTML()
         {
-            return _element.Text;
+            return _element.GetAttribute("outerHTML");
+        }
+
+        public string? GetText()
+        {
+            return _element.Text ?? _element.GetAttribute("textContent");
         }
 
         public void SendKeys(string text)
