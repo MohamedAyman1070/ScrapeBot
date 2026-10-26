@@ -7,6 +7,7 @@ namespace ScrapeBot.Core
         void Click();
         void Type(string text);
         void SendKeys(string text);
+        string GetScopeHTML();
 
         // searching for child elements
         IElement Find(string selector);
