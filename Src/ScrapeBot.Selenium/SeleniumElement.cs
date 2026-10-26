@@ -34,7 +34,7 @@ namespace ScrapeBot.Selenium
 
         public string? GetText()
         {
-            return _element.Text ?? _element.GetAttribute("textContent");
+            return _element.Text.Count() > 0 ? _element.Text : _element.GetAttribute("textContent");
         }
 
         public void SendKeys(string text)
