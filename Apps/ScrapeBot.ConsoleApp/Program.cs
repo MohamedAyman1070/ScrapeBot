@@ -40,9 +40,9 @@ var div = bot.Find(".s-title-instructions-style");
 
 
 
-// var anchor = div.FindMany(".a-link-normal");
-// var span = anchor.First().Find("name=span");
-// Console.WriteLine("Text = " + span.GetAttribute("textContent"));
+var anchor = div.FindMany(".a-link-normal");
+var span = anchor.First().Find("name=span");
+Console.WriteLine("Text = " + span.GetText());
 
 // var h2 = anchor.Last().Find(".a-size-base-plus.a-spacing-none.a-color-base.a-text-normal");
 
