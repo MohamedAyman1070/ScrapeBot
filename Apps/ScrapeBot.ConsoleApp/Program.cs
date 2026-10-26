@@ -36,8 +36,16 @@ System.Threading.Thread.Sleep(2000);
 bot.Find(".nav-input.nav-progressive-attribute").Type("laptop");
 bot.Find("id=nav-search-submit-button").Click();
 var div = bot.Find(".s-title-instructions-style");
+// Console.WriteLine("print element = " + div.GetAttribute("outerHTML"));
 
-var anchor = div.Find(".a-link-normal");
-Console.WriteLine("URL = " + anchor.GetAttribute("href"));
-var h2 = anchor.Find("xpath=//h2");
-Console.WriteLine("Text = " + h2.GetText());
+
+
+// var anchor = div.FindMany(".a-link-normal");
+// var span = anchor.First().Find("name=span");
+// Console.WriteLine("Text = " + span.GetAttribute("textContent"));
+
+// var h2 = anchor.Last().Find(".a-size-base-plus.a-spacing-none.a-color-base.a-text-normal");
+
+// var span2 = h2.Find("name=span");
+
+// Console.WriteLine("Text = " + span2.GetText());
