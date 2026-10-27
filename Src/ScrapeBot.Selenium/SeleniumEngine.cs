@@ -1,3 +1,4 @@
+using ScrapBot.Selenium.WaitEngine;
 using ScrapeBot.Core;
 using ScrapeBot.Selenium.BrowserProvider;
 
@@ -5,18 +6,20 @@ namespace ScrapeBot.Selenium
 {
     public class SeleniumEngine: IBrowserEngine
     {
-        private readonly SeleniumBrowserDriver BrowserDriver;
-        private readonly SeleniumLocator Locator;
+        private readonly SeleniumBrowserDriver _browserDriver;
+        private readonly SeleniumLocator _locator;
+        private readonly SeleniumWaitEngine _waitEngine;
 
         public SeleniumEngine(BrowserProviderBase browserProvider)
         {
-            BrowserDriver = new SeleniumBrowserDriver(browserProvider);
-            Locator = new SeleniumLocator(BrowserDriver);
+            _browserDriver = new SeleniumBrowserDriver(browserProvider);
+            _locator = new SeleniumLocator(_browserDriver);
+            _waitEngine = new SeleniumWaitEngine(_browserDriver, _locator);
         }
 
         public IBrowserDriver GetDriver()
         {
-            return BrowserDriver;
+            return _browserDriver;
         }
 
         /*
@@ -24,7 +27,11 @@ namespace ScrapeBot.Selenium
         */
         public ILocator GetLocator()
         {
-            return Locator;
+            return _locator;
+        }
+        public IWaitEngine GetWaitEngine()
+        {
+            return _waitEngine;
         }
     }
 }
