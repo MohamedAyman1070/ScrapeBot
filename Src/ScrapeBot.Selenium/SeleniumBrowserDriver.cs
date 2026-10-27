@@ -79,4 +79,10 @@ public class SeleniumBrowserDriver : IBrowserDriver
     {
         return Driver.PageSource;
     }
+    
+    public void ExecuteScript(string script)
+    {
+        Driver
+        .ExecuteJavaScript(script);
+    }
 }

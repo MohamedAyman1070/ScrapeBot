@@ -12,6 +12,11 @@ namespace ScrapeBot.Selenium
             _element.Click();
         }
 
+        public bool ContainText()
+        {
+            throw new NotImplementedException();
+        }
+
         public IElement Find(string selector)
         {
             return new SeleniumElement(_element.FindElement(SelectorParser.Parse(selector)));
@@ -35,6 +40,21 @@ namespace ScrapeBot.Selenium
         public string? GetText()
         {
             return _element.Text.Count() > 0 ? _element.Text : _element.GetAttribute("textContent");
+        }
+
+        public bool IsClickable()
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool IsExist()
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool IsVisible()
+        {
+            throw new NotImplementedException();
         }
 
         public void SendKeys(string text)
