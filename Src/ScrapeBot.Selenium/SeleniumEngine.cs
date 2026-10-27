@@ -29,7 +29,7 @@ namespace ScrapeBot.Selenium
         {
             return _locator;
         }
-        public SeleniumWaitEngine GetWaitEngine()
+        public IWaitEngine GetWaitEngine()
         {
             return _waitEngine;
         }
