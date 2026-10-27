@@ -6,11 +6,11 @@ public class Bot
     private ILocator _locator;
     private IWaitEngine _waitEngine;
 
-    public Bot(IBrowserEngine browserEngine, IWaitEngine waitEngine)
+    public Bot(IBrowserEngine browserEngine)
     {
         _browserDriver = browserEngine.GetDriver();
         _locator = browserEngine.GetLocator();
-        _waitEngine = waitEngine;
+        _waitEngine = browserEngine.GetWaitEngine();
     }
    
     public void Start()
@@ -76,12 +76,14 @@ public class Bot
     {
         return _waitEngine.WaitForElement(selector, condition, timeoutInSeconds);
     }
-    public void WaitForPageLoad(int timeoutInSeconds = 3)
+    public Bot WaitForPageLoad(int timeoutInSeconds = 3)
     {
         _waitEngine.WaitForPageLoad(timeoutInSeconds);
+        return this;
     }
-    public void WaitForURLContains(string urlFragment, int timeoutInSeconds = 3)
+    public Bot WaitForURLContains(string urlFragment, int timeoutInSeconds = 3)
     {
         _waitEngine.WaitForURLContains(urlFragment, timeoutInSeconds);
+        return this; 
     }
 }
