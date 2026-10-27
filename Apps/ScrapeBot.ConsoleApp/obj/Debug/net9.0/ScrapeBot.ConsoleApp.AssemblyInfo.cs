@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ScrapeBot.ConsoleApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+452b775efd1c082bb494087912ed95de51879bc9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+db14ce640b46d485a0e8cb99c341060959537fc4")]
 [assembly: System.Reflection.AssemblyProductAttribute("ScrapeBot.ConsoleApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ScrapeBot.ConsoleApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
