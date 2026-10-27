@@ -12,7 +12,7 @@ namespace ScrapBot.Selenium.WaitEngine
         private readonly SeleniumBrowserDriver _driver ;
         private readonly SeleniumLocator    _locator;
         private readonly WebDriverWait _wait ;
-        public SeleniumWaitEngine(SeleniumEngine engine)
+        public SeleniumWaitEngine(IBrowserEngine engine)
         {
             _driver = (SeleniumBrowserDriver) engine.GetDriver();
             _locator = (SeleniumLocator)engine.GetLocator();
