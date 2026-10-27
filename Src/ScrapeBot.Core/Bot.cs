@@ -6,11 +6,11 @@ public class Bot
     private ILocator _locator;
     private IWaitEngine _waitEngine;
 
-    public Bot(IBrowserEngine browserEngine, IWaitEngine waitEngine)
+    public Bot(IBrowserEngine browserEngine)
     {
         _browserDriver = browserEngine.GetDriver();
         _locator = browserEngine.GetLocator();
-        _waitEngine = waitEngine;
+        _waitEngine = browserEngine.GetWaitEngine();
     }
    
     public void Start()
