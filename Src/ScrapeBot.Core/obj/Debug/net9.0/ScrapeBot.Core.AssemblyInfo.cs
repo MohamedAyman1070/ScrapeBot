@@ -13,11 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ScrapeBot.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-<<<<<<< HEAD
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+623aa0c61adc628c4e0ab7c96a30793988a0bfd9")]
-=======
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7ee976b8e1adc1ae2a3957e6a7e3595cb07ee440")]
->>>>>>> master
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e5cd057871704cc8087c92d29514e6453e4d0e62")]
 [assembly: System.Reflection.AssemblyProductAttribute("ScrapeBot.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ScrapeBot.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
