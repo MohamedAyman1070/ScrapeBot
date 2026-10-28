@@ -54,7 +54,7 @@ namespace ScrapeBot.Selenium
 
         public bool IsVisible()
         {
-            throw new NotImplementedException();
+            return _element.Displayed;
         }
 
         public void SendKeys(string text)

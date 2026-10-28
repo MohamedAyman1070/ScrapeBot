@@ -1,6 +1,4 @@
 using OpenQA.Selenium;
-using OpenQA.Selenium.DevTools.V151.Audits;
-using OpenQA.Selenium.Support.Extensions;
 using OpenQA.Selenium.Support.UI;
 using ScrapeBot.Core;
 using ScrapeBot.Selenium;
@@ -11,18 +9,19 @@ namespace ScrapBot.Selenium.WaitEngine
     {
         private readonly SeleniumBrowserDriver _driver ;
         private readonly SeleniumLocator    _locator;
-        private readonly WebDriverWait _wait ;
+        private WebDriverWait? _wait;
+        private WebDriverWait Wait => _wait ??= new WebDriverWait(_driver.GetDriver(), TimeSpan.FromSeconds(3));
+
         public SeleniumWaitEngine(SeleniumBrowserDriver driver, SeleniumLocator locator)
         {
             _driver = driver;
             _locator = locator;
-            _wait = new WebDriverWait(_driver.GetDriver() , TimeSpan.FromSeconds(3));
         }
 
         public IElement WaitForElement(string selector, IWaitEngine.Condition condition = IWaitEngine.Condition.Visible, int timeoutInSeconds = 3)
         {
             SetTimeout(timeoutInSeconds);            
-            return _wait.Until(_ => 
+            return Wait.Until(_ => 
             {
                 var el = _locator.Find(selector);
                 return CheckElementState(el,condition) ? el : null ;
@@ -33,7 +32,7 @@ namespace ScrapBot.Selenium.WaitEngine
         public void WaitForPageLoad(int timeoutInSeconds = 3)
         {
             SetTimeout(timeoutInSeconds);
-            _wait.Until(_=>((IJavaScriptExecutor)_driver.GetDriver())
+            Wait.Until(_=>((IJavaScriptExecutor)_driver.GetDriver())
             .ExecuteScript("return document.readyState")
             ?.ToString() == "complete");
         }
@@ -41,12 +40,12 @@ namespace ScrapBot.Selenium.WaitEngine
         public void WaitForURLContains(string urlFragment, int timeoutInSeconds = 3)
         {
             SetTimeout(timeoutInSeconds);
-            _wait.Until(_=>_driver.GetCurrentUrl().Contains(urlFragment));
+            Wait.Until(_=>_driver.GetCurrentUrl().Contains(urlFragment));
         }
 
         private void SetTimeout(int seconds)
         {
-            _wait.Timeout = TimeSpan.FromSeconds(seconds);
+            Wait.Timeout = TimeSpan.FromSeconds(seconds);
         }
         private bool CheckElementState(IElement element,IWaitEngine.Condition condition)
         {

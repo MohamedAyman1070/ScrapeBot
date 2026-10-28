@@ -24,6 +24,7 @@ string URL2 = "http://youtube.com";
 string URL3 = "http://amazon.eg";
 string URL4 = "http://facebook.com";
 
+
 Bot bot = new Bot(engine);
 
 
@@ -31,11 +32,13 @@ bot.Start();
 
 
 
+
 bot.Navigate(URL3);
-System.Threading.Thread.Sleep(2000);
-bot.Find(".nav-input.nav-progressive-attribute").Type("laptop");
+bot.WaitForPageLoad();
+// System.Threading.Thread.Sleep(2000);
+bot.WaitForElement(".nav-input.nav-progressive-attribute").Type("laptop");
 bot.Find("id=nav-search-submit-button").Click();
-var div = bot.Find(".s-title-instructions-style");
+var div = bot.WaitForElement(".s-title-instructions-style");
 // Console.WriteLine("print element = " + div.GetAttribute("outerHTML"));
 
 
