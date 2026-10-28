@@ -47,14 +47,24 @@ namespace ScrapeBot.Selenium
             throw new NotImplementedException();
         }
 
-        public bool IsExist()
+        public bool IsDisabled()
         {
             throw new NotImplementedException();
         }
 
+        public bool IsEnabled()
+        {
+            return _element.Enabled;
+        }
+
+        public bool IsExist()
+        {
+            return false;
+        }
+
         public bool IsVisible()
         {
-            throw new NotImplementedException();
+            return _element.Displayed;
         }
 
         public void SendKeys(string text)
