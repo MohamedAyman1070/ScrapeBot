@@ -12,6 +12,8 @@ namespace ScrapeBot.Core
         bool IsExist();
         bool IsClickable();
         bool ContainText();
+        bool IsEnabled();
+        bool IsDisabled();
         
 
         // searching for child elements
