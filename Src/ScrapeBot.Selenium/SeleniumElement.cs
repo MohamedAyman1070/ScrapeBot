@@ -12,9 +12,9 @@ namespace ScrapeBot.Selenium
             _element.Click();
         }
 
-        public bool ContainText()
+        public bool ContainText(string text)
         {
-            throw new NotImplementedException();
+            return GetText()!.Contains(text);
         }
 
         public IElement Find(string selector)
