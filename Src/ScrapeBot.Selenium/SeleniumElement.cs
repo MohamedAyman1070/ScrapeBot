@@ -12,9 +12,9 @@ namespace ScrapeBot.Selenium
             _element.Click();
         }
 
-        public bool ContainText()
+        public bool ContainText(string text)
         {
-            throw new NotImplementedException();
+            return GetText()!.Contains(text);
         }
 
         public IElement Find(string selector)
@@ -47,9 +47,19 @@ namespace ScrapeBot.Selenium
             throw new NotImplementedException();
         }
 
-        public bool IsExist()
+        public bool IsDisabled()
         {
             throw new NotImplementedException();
+        }
+
+        public bool IsEnabled()
+        {
+            return _element.Enabled;
+        }
+
+        public bool IsExist()
+        {
+            return false;
         }
 
         public bool IsVisible()

@@ -2,6 +2,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using ScrapeBot.Core;
 using ScrapeBot.Selenium;
+using ScrapeBot.Selenium.WaitEngine;
 
 namespace ScrapBot.Selenium.WaitEngine
 {
@@ -24,7 +25,7 @@ namespace ScrapBot.Selenium.WaitEngine
             return Wait.Until(_ => 
             {
                 var el = _locator.Find(selector);
-                return CheckElementState(el,condition) ? el : null ;
+                return ElementStateChecker.Check(el,condition) ? el : null ;
             }
             );
         }
@@ -47,15 +48,6 @@ namespace ScrapBot.Selenium.WaitEngine
         {
             Wait.Timeout = TimeSpan.FromSeconds(seconds);
         }
-        private bool CheckElementState(IElement element,IWaitEngine.Condition condition)
-        {
-            return condition switch
-                {
-                    IWaitEngine.Condition.Exists  => element.IsExist(),
-                    IWaitEngine.Condition.Visible => element.IsVisible() ,
-                    // IWaitEngine.Condition.Enabled => element.IsEnabled(),
-                    _ => false
-                };
-        }
+       
     }
 }

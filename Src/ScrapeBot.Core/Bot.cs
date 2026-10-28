@@ -1,16 +1,19 @@
-﻿namespace ScrapeBot.Core;
+﻿
+namespace ScrapeBot.Core;
 
 public class Bot
 {
     private IBrowserDriver _browserDriver;
     private ILocator _locator;
     private IWaitEngine _waitEngine;
+    private IRetryEngine _retryEngine;
 
     public Bot(IBrowserEngine browserEngine)
     {
         _browserDriver = browserEngine.GetDriver();
         _locator = browserEngine.GetLocator();
         _waitEngine = browserEngine.GetWaitEngine();
+        _retryEngine = new RetryEngine();
     }
    
     public void Start()
@@ -85,5 +88,21 @@ public class Bot
     {
         _waitEngine.WaitForURLContains(urlFragment, timeoutInSeconds);
         return this; 
+    }
+    public async Task Retry(Action func,int attempts=3, Action? onFailure= null, int delayMs =500)
+    {
+        await _retryEngine.Retry(() =>
+        {
+            func();
+            return Task.FromResult(true);
+        }, attempts, onFailure, delayMs);
+    }
+    public async Task<T> Retry<T>(Func<T> func,int attempts=3, Action? onFailure= null, int delayMs=500)
+    {
+        return await _retryEngine.Retry(() =>
+        {
+            var result = func();
+            return Task.FromResult(result);
+        } ,  attempts, onFailure, delayMs);
     }
 }
