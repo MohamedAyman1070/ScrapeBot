@@ -14,7 +14,7 @@ namespace ScrapeBot.Selenium
 
         public bool ContainText(string text)
         {
-            return GetText()!.Contains(text);
+            throw new NotImplementedException();
         }
 
         public IElement Find(string selector)
