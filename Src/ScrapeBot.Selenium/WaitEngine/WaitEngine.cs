@@ -19,7 +19,13 @@ namespace ScrapBot.Selenium.WaitEngine
             _locator = locator;
         }
 
-        public IElement WaitForElement(string selector, IWaitEngine.Condition condition = IWaitEngine.Condition.Visible, int timeoutInSeconds = 3)
+        public T WaitFor<T>(Func<T> func, int timeoutInSeconds = 3)
+        {
+            SetTimeout(timeoutInSeconds);
+            return _wait.Until(_=>func());
+        }
+
+        public IElement WaitForElement(string selector, Condition condition = Condition.Visible, int timeoutInSeconds = 3)
         {
             SetTimeout(timeoutInSeconds);            
             return Wait.Until(_ => 
