@@ -19,7 +19,7 @@ namespace ScrapeBot.Selenium
 
         public IEnumerable<IElement> FindMany(string selector)
         {
-            throw new NotImplementedException();
+            return _browserDriver.GetDriver().FindElements(SelectorParser.Parse(selector)).Select(e => (IElement)new SeleniumElement(e)).ToList();
         }
 
        
