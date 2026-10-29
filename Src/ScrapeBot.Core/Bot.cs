@@ -75,7 +75,7 @@ public class Bot
     {
         return _browserDriver.GetPageSource();
     }
-    public IElement WaitForElement(string selector, IWaitEngine.Condition condition = IWaitEngine.Condition.Visible, int timeoutInSeconds = 3)
+    public IElement WaitForElement(string selector, Condition condition = Condition.Visible, int timeoutInSeconds = 3)
     {
         return _waitEngine.WaitForElement(selector, condition, timeoutInSeconds);
     }
