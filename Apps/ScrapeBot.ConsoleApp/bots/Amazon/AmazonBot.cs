@@ -10,7 +10,7 @@ namespace ScrapeBot.Apps.bots.Amazon
         private readonly string URL3 = "http://amazon.eg";
         private readonly Bot bot;
         private readonly IElement SearchInput, SearchSubmitBtn;
-        private  List<IElement> CardContainers;
+        private  List<IElement>? CardContainers;
         public AmazonBot()
         {
             ChromeProvider chromeProvider = new ChromeProvider();
@@ -21,7 +21,6 @@ namespace ScrapeBot.Apps.bots.Amazon
             bot.WaitForPageLoad();
             SearchInput = bot.WaitForElement(".nav-input.nav-progressive-attribute");
             SearchSubmitBtn = bot.Find("id=nav-search-submit-button");
-            
         }
         public void Search(string product)
         {
@@ -35,8 +34,9 @@ namespace ScrapeBot.Apps.bots.Amazon
             List<Card> cards = new() ;
             foreach(IElement container in CardContainers)
             {
+                // Console.WriteLine(container.GetScopeHTML());
                 Card card = new Card();
-                card.Img = container.Find(".s-image").GetAttribute("src");
+                // card.Img = container.Find("img.s-image").GetAttribute("src");
                 var innerContainer = container
                 .Find(".a-section.a-spacing-small.puis-padding-left-small.puis-padding-right-small")
                 .FindMany("name=div").ToList();
@@ -55,10 +55,15 @@ namespace ScrapeBot.Apps.bots.Amazon
 
         public void Run()
         {
-            var div = bot.WaitForElement(".s-title-instructions-style");
-            var anchor = div.FindMany(".a-link-normal");
-            var span = anchor.First().Find("name=span");
-            Console.WriteLine("Text = " + span.GetText());
+            // var div = bot.WaitForElement(".s-title-instructions-style");
+            // var anchor = div.FindMany(".a-link-normal");
+            // var span = anchor.First().Find("name=span");
+            // Console.WriteLine("Text = " + span.GetText());
+            var cards =  ExctractCards();
+            foreach (var card in cards)
+            {
+                card.Print();
+            }
         }
     }
 }
