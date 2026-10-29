@@ -20,7 +20,7 @@ namespace ScrapBot.Selenium.WaitEngine
             _wait = new WebDriverWait(_driver.GetDriver() , TimeSpan.FromSeconds(3));
         }
 
-        public IElement WaitForElement(string selector, IWaitEngine.Condition condition = IWaitEngine.Condition.Visible, int timeoutInSeconds = 3)
+        public IElement WaitForElement(string selector, Condition condition = Condition.Visible, int timeoutInSeconds = 3)
         {
             SetTimeout(timeoutInSeconds);            
             return _wait.Until(_ => 
