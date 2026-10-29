@@ -19,8 +19,6 @@ namespace ScrapeBot.Core
         // searching for child elements
         IElement Find(string selector);
         IEnumerable<IElement> FindMany(string selector);
-
-        public IElement WaitForElement(string selector, Condition condition = Condition.Visible, int timeoutInSeconds = 3);
         
     }
 }
