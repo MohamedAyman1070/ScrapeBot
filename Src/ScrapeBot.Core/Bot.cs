@@ -105,4 +105,9 @@ public class Bot
             return Task.FromResult(result);
         } ,  attempts, onFailure, delayMs);
     }
+
+    public T WaitFor<T>(Func<T> func, int timeoutInSeconds=3)
+    {
+        return _waitEngine.WaitFor(func, timeoutInSeconds);
+    }
 }
