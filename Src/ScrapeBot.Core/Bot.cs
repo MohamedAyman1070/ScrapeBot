@@ -64,7 +64,11 @@ public class Bot
     
     public IElement Find(string selector)
     {
-        return _locator.Find(selector);
+        return _locator.Find(selector); 
+    }
+    public IElement? TryFind(string selector)
+    {
+        return _locator.TryFind(selector);
     }
     public IEnumerable<IElement> FindAll(string selector)
     {
@@ -104,5 +108,9 @@ public class Bot
             var result = func();
             return Task.FromResult(result);
         } ,  attempts, onFailure, delayMs);
+    }
+    public T WaitFor<T>(Func<T> func, int timeoutInSeconds=3)
+    {
+        return _waitEngine.WaitFor(func, timeoutInSeconds);
     }
 }
