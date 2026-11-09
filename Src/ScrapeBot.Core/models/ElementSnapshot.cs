@@ -7,14 +7,12 @@ namespace ScrapeBot.Core.models
         public string? InnerHtml { get; set; }
         public string Name {get; set;}
         public string? TagName {get; set;}
-        public ElementSnapshot(string selector,
-          string innerHtml,
-           string name, string tagName)
+        public ElementSnapshot(IElement element)
         {
-            Selector = selector;
-            InnerHtml = innerHtml;
-            Name = name;
-            TagName = tagName;
+            Selector = element.Selector;
+            InnerHtml = element.GetInnerHTML();
+            Name = element.Name;
+            TagName = element.GetTagName();
         }
     }
 }
