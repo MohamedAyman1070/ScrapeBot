@@ -14,5 +14,9 @@ namespace ScrapeBot.Core.models
             Name = element.Name;
             TagName = element.GetTagName();
         }
+        public override string ToString()
+        {
+            return $"Element{{ Name: {Name}, TagName: {TagName}, Selector: {Selector} }}";
+        }
     }
 }
