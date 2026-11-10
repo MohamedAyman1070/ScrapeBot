@@ -2,12 +2,19 @@ namespace ScrapeBot.Core
 {
     public interface IElement
     {
-        string GetText();
-        string GetAttribute(string attributeName);
+        IReadOnlyList<PathNode> path { get; }
+        string Name {get; set;}
+        string Selector {get; set;}
+        string? GetText();
+        string? GetAttribute(string attributeName);
         void Click();
         void Type(string text);
         void SendKeys(string text);
+        ///<summary>Get parent HTML component as a string</summary> 
         string GetScopeHTML();
+        /// <summary>Get the HTML content of the component as a string</summary>
+        string GetInnerHTML();
+        string GetTagName();
         bool IsVisible();
         bool IsExist();
         bool IsClickable();
@@ -17,8 +24,9 @@ namespace ScrapeBot.Core
         
 
         // searching for child elements
-        IElement Find(string selector);
-        IEnumerable<IElement> FindMany(string selector);
+        IElement Find(string selector, string? name = null);
+        IElement? TryFind(string selector, string? name = null);
+        IEnumerable<IElement> FindMany(string selector, string? name = null);
         
     }
 }
