@@ -1,4 +1,6 @@
 ﻿
+using System.Globalization;
+
 namespace ScrapeBot.Core;
 
 public class Bot
@@ -113,4 +115,30 @@ public class Bot
     {
         return _waitEngine.WaitFor(func, timeoutInSeconds);
     }
+
+    public static int ParseAbbreviatedNumber(string input)
+    {
+        input = input.Trim();
+        var multiplier = 1m;
+
+        if (input.EndsWith("K", StringComparison.OrdinalIgnoreCase))
+        {
+            multiplier = 1_000m;
+            input = input[..^1];
+        }
+        else if (input.EndsWith("M", StringComparison.OrdinalIgnoreCase))
+        {
+            multiplier = 1_000_000m;
+            input = input[..^1];
+        }
+
+        if (!decimal.TryParse(input, NumberStyles.Number, CultureInfo.InvariantCulture, out var value))
+        {
+            throw new FormatException($"'{input}' is not a valid rating count.");
+        }
+
+        return checked((int)(value * multiplier));
+    }
+    
+
 }
