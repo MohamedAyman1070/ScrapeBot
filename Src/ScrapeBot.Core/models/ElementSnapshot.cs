@@ -9,10 +9,10 @@ namespace ScrapeBot.Core.models
         public string? TagName {get; set;}
         public ElementSnapshot(IElement element)
         {
-            Selector = element.Selector;
-            InnerHtml = element.GetInnerHTML();
-            Name = element.Name;
-            TagName = element.GetTagName();
+            Selector = element?.Selector ?? string.Empty;
+            InnerHtml = element?.GetInnerHTML() ?? string.Empty;
+            Name = element?.Name ?? "Element";
+            TagName = element?.GetTagName() ?? string.Empty;
         }
         public override string ToString()
         {

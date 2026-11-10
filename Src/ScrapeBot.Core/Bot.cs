@@ -64,17 +64,17 @@ public class Bot
         _browserDriver.Quit();
     }
     
-    public IElement Find(string selector)
+    public IElement Find(string selector, string? name = null)
     {
-        return _locator.Find(selector); 
+        return _locator.Find(selector, name); 
     }
-    public IElement? TryFind(string selector)
+    public IElement? TryFind(string selector, string? name = null)
     {
-        return _locator.TryFind(selector);
+        return _locator.TryFind(selector, name);
     }
-    public IEnumerable<IElement> FindAll(string selector)
+    public IEnumerable<IElement> FindAll(string selector, string? name = null)
     {
-        return _locator.FindMany(selector);
+        return _locator.FindMany(selector, name);
     }
     
     public string GetPageSource()
