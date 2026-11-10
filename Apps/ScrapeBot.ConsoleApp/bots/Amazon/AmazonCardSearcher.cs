@@ -1,3 +1,4 @@
+using System.Globalization;
 using ScrapeBot.Apps.bots.Amazon.Models;
 using ScrapeBot.Apps.Writer;
 using ScrapeBot.Core;
@@ -53,40 +54,61 @@ namespace ScrapeBot.Apps.bots.Amazon
         }
         private string GetReview(IElement container)
         {
-            var reviewContainer = container.Find("xpath=.//div[@data-cy='reviews-block']");
-            return reviewContainer.Find("name=span").GetText();
+            var reviewContainer = container.TryFind("xpath=.//div[@data-cy='reviews-block']");
+            return reviewContainer?.Find("name=span").GetText() ?? string.Empty;
         }
         private int GetNumberOfRatings(IElement container)
         {
-            var reviewContainer = container.Find("xpath=.//div[@data-cy='reviews-block']");
-            var numberOfRatings = reviewContainer
-                .Find("xpath=.//a[contains(@aria-label, 'ratings')]")
-                .GetText();
-            return numberOfRatings.Length >= 3
-                ? int.Parse(numberOfRatings.Trim('(', ')'))
+            var reviewContainer = container.TryFind("xpath=.//div[@data-cy='reviews-block']");
+            var numberOfRatings = reviewContainer?.Find("xpath=.//a[contains(@aria-label, 'ratings')]").GetText();
+            return numberOfRatings?.Length >= 3
+                ? DefineNumberFromString(numberOfRatings.Trim('(', ')'))
                 : -1;
+        }
+        private int DefineNumberFromString(string input)
+        {
+            input = input.Trim();
+            var multiplier = 1m;
+
+            if (input.EndsWith("K", StringComparison.OrdinalIgnoreCase))
+            {
+                multiplier = 1_000m;
+                input = input[..^1];
+            }
+            else if (input.EndsWith("M", StringComparison.OrdinalIgnoreCase))
+            {
+                multiplier = 1_000_000m;
+                input = input[..^1];
+            }
+
+            if (!decimal.TryParse(input, NumberStyles.Number, CultureInfo.InvariantCulture, out var value))
+            {
+                throw new FormatException($"'{input}' is not a valid rating count.");
+            }
+
+            return checked((int)(value * multiplier));
         }
         private string GetPriceSymbol(IElement container)
         {
-            var priceContainer = container.Find("xpath=.//a[@aria-describedby='price-link']");
-            return priceContainer.Find("span.a-price-symbol").GetText();
+            var priceContainer = container.TryFind("xpath=.//a[@aria-describedby='price-link']");
+            return priceContainer?.Find("span.a-price-symbol").GetText() ?? string.Empty;
         }
         private string GetPrice(IElement container)
         {
-            var priceContainer = container.Find("xpath=.//a[@aria-describedby='price-link']");
-            return priceContainer.Find("span.a-price-whole").GetText();
+            var priceContainer = container.TryFind("xpath=.//a[@aria-describedby='price-link']");
+            return priceContainer?.Find("span.a-price-whole").GetText() ?? string.Empty;
         }
         private string GetDeleveryDate(IElement container)
         {
-            var deliveryContainer = container.Find("xpath=.//div[@data-cy='delivery-block']");
-            return deliveryContainer.Find("id=WVCRIAFWG").GetText();
+            var deliveryContainer = container.TryFind("xpath=.//div[@data-cy='delivery-block']");
+            return deliveryContainer?.TryFind("id=WVCRIAFWG")?.GetText() ?? string.Empty;
         }
-        private IElement GetAddToCartBtn(IElement container)
+        private IElement? GetAddToCartBtn(IElement container)
         {
-            var shippingContainer = container.Find(
+            var shippingContainer = container.TryFind(
                 "xpath=.//div[@data-csa-c-content-id='s-search-add-to-cart-action']");
-            return shippingContainer.Find(
-                ".puis-atcb-button input[name='submit.addToCart']");
+            return shippingContainer?.TryFind(
+                ".puis-atcb-button input[name='submit.addToCart']") ;
         }
         private string GetImg(IElement container)
         {

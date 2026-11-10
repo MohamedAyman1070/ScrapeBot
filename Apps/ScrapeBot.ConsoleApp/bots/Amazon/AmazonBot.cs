@@ -46,6 +46,7 @@ namespace ScrapeBot.Apps.bots.Amazon
 
         public void Run()
         {
+            CollectCards();
             foreach (var card in cards)
             {
                 card.Print();
