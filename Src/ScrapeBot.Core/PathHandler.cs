@@ -15,6 +15,22 @@ namespace ScrapeBot.Core
                 _ => throw new ArgumentOutOfRangeException()
             };
         }
+        public static PathNode CreateFound(IElement element)
+        {
+            return new PathNode(new ElementSnapshot(element), NodeType.Element);
+        }
+        public static PathNode CreateFound(IElement element, int listIndex)
+        {
+            return new PathNode(new ElementSnapshot(element), NodeType.Element, listIndex);
+        }
+        public static PathNode CreateList(IElement element)
+        {
+            return new PathNode(new ElementSnapshot(element), NodeType.List);
+        }
+        public static PathNode CreateNotFound(IElement element)
+        {
+            return new PathNode(new ElementSnapshot(element), NodeType.NotFound);
+        }
     }
 
 

@@ -4,7 +4,7 @@ namespace ScrapeBot.Core
     {
 
         IElement Find(string selector, string? name = null);
-        IEnumerable<IElement> FindMany(string selector);
+        IEnumerable<IElement> FindMany(string selector , string? name = null);
         IElement? TryFind(string selector, string? name = null);
     }
 }
