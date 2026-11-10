@@ -31,6 +31,8 @@ namespace ScrapeBot.Selenium
 
         public IElement Find(string selector, string? name = null)
         {
+            Name = name??"Element";
+            Selector = selector;
             PathNode node = new PathNode(new ElementSnapshot(this), NodeType.Element);
             var attemptForNewPath = path.Append(node).ToList();
             try
@@ -40,18 +42,21 @@ namespace ScrapeBot.Selenium
             }catch (NoSuchElementException ex)
             {
                 attemptForNewPath[^1] = new PathNode(new ElementSnapshot(this), NodeType.NotFound);
-                throw new ElementNotFoundException("path");
+                throw new ElementNotFoundException(attemptForNewPath);
             }
         }
 
         public IEnumerable<IElement> FindMany(string selector, string? name = null)
         {
+            Name = name??"List";
+            Selector = selector;
             var newListPath = path.Append(new PathNode(new ElementSnapshot(this), NodeType.List)).ToList();
 
             var elements = _element.FindElements(SelectorParser.Parse(selector))
                 .Select((element, index) =>
                 {
                     var elementForSnapshot = new SeleniumElement(element, newListPath);
+                    elementForSnapshot.Name = name+"_"+index??$"Element {index}";
                     var elementNode = new PathNode(
                         new ElementSnapshot(elementForSnapshot),
                         NodeType.Element,
@@ -65,7 +70,7 @@ namespace ScrapeBot.Selenium
             if (elements.Count == 0)
             {
                 newListPath[^1] = new PathNode(new ElementSnapshot(this), NodeType.NotFound);
-                throw new ElementNotFoundException("path");
+                throw new ElementNotFoundException(newListPath);
             }
             return elements;
         }
