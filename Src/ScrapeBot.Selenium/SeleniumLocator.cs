@@ -19,8 +19,13 @@ namespace ScrapeBot.Selenium
             try
             {
                 var element = _browserDriver.GetDriver().FindElement(SelectorParser.Parse(selector));
-                pathNode = new PathNode(new ElementSnapshot(new SeleniumElement(element, [pathNode])), NodeType.Element);
-                return new SeleniumElement(element,[pathNode]);   
+                var seleniumElement = new SeleniumElement(element, [pathNode])
+                {
+                    Name = name ?? string.Empty,
+                    Selector = selector
+                };
+                pathNode = PathNode.CreateFound(seleniumElement);
+                return seleniumElement;   
             }catch(NoSuchElementException)
             {
                 throw new ElementNotFoundException(new SeleniumElement(null, [pathNode]).path);
@@ -44,13 +49,13 @@ namespace ScrapeBot.Selenium
             .FindElements(SelectorParser.Parse(selector))
             .Select((e, index) => {
                 
-                ElementSnapshot snapshot = new ElementSnapshot(new SeleniumElement(e, [listNode]))
+                var dummyElement = new SeleniumElement(e, [listNode])
                 {
                     Name = name+"_"+index??$"Element {index}",
                     Selector = selector
                 };
 
-                PathNode pathNode = new PathNode(snapshot, NodeType.Element, index);
+                PathNode pathNode = PathNode.CreateFound(dummyElement , index);
                 
                 var innerElement = new SeleniumElement(e, [listNode, pathNode])
                 {
@@ -64,8 +69,12 @@ namespace ScrapeBot.Selenium
             .ToList();
             if(elements.Count == 0)
             {
-                listNode = PathNode.CreateNotFound(new SeleniumElement(null, [listNode]));
-                throw new ElementNotFoundException(new SeleniumElement(null, [listNode]).path);
+                var NotFoundList = new SeleniumElement(null, [listNode])
+                {
+                    Name = name,
+                    Selector = selector
+                };
+                throw new ElementNotFoundException(NotFoundList.path);
             }
             return elements;
         }
