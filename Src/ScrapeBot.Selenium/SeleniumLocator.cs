@@ -64,7 +64,7 @@ namespace ScrapeBot.Selenium
             .ToList();
             if(elements.Count == 0)
             {
-                listNode = new PathNode(new ElementSnapshot(new SeleniumElement(null, [listNode])), NodeType.NotFound);
+                listNode = PathNode.CreateNotFound(new SeleniumElement(null, [listNode]));
                 throw new ElementNotFoundException(new SeleniumElement(null, [listNode]).path);
             }
             return elements;

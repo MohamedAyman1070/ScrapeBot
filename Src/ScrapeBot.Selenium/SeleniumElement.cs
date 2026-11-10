@@ -33,7 +33,7 @@ namespace ScrapeBot.Selenium
         {
             Name = name??"Element";
             Selector = selector;
-            PathNode node = new PathNode(new ElementSnapshot(this), NodeType.Element);
+            PathNode node = PathNode.CreateFound(this);
             var attemptForNewPath = path.Append(node).ToList();
             try
             {
@@ -41,7 +41,7 @@ namespace ScrapeBot.Selenium
                return nestedElement;
             }catch (NoSuchElementException ex)
             {
-                attemptForNewPath[^1] = new PathNode(new ElementSnapshot(this), NodeType.NotFound);
+                attemptForNewPath[^1] = PathNode.CreateNotFound(this);
                 throw new ElementNotFoundException(attemptForNewPath);
             }
         }
@@ -50,17 +50,14 @@ namespace ScrapeBot.Selenium
         {
             Name = name??"List";
             Selector = selector;
-            var newListPath = path.Append(new PathNode(new ElementSnapshot(this), NodeType.List)).ToList();
+            var newListPath = path.Append(PathNode.CreateList(this)).ToList();
 
             var elements = _element.FindElements(SelectorParser.Parse(selector))
                 .Select((element, index) =>
                 {
                     var elementForSnapshot = new SeleniumElement(element, newListPath);
                     elementForSnapshot.Name = name+"_"+index??$"Element {index}";
-                    var elementNode = new PathNode(
-                        new ElementSnapshot(elementForSnapshot),
-                        NodeType.Element,
-                        listIndex: index);
+                    var elementNode = PathNode.CreateFound(elementForSnapshot, index);
 
                     return (IElement)new SeleniumElement(
                         element,
@@ -69,7 +66,7 @@ namespace ScrapeBot.Selenium
                 .ToList();
             if (elements.Count == 0)
             {
-                newListPath[^1] = new PathNode(new ElementSnapshot(this), NodeType.NotFound);
+                newListPath[^1] = PathNode.CreateNotFound(this);
                 throw new ElementNotFoundException(newListPath);
             }
             return elements;
