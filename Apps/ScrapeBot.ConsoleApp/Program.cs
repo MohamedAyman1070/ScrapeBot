@@ -58,5 +58,6 @@ string URL4 = "http://facebook.com";
 
 AmazonBot amazonBot = new AmazonBot();
 
-amazonBot.Search("laptops");
+
+await amazonBot.Search("laptops");
 amazonBot.Run();

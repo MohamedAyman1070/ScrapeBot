@@ -8,28 +8,30 @@ namespace ScrapeBot.Apps.bots.Amazon
     public class AmazonBot
     {
         private const string AmazonUrl = "http://amazon.eg";
-        private readonly IElement searchInput;
-        private readonly IElement searchSubmitButton;
+        private  IElement searchInput;
+        private  IElement searchSubmitButton;
         private readonly AmazonCardSearcher cardSearcher;
         private string _product;
         private List<Card> cards;
-
+        private readonly Bot bot;
         public AmazonBot()
         {
             var chromeProvider = new ChromeProvider();
             chromeProvider.WithIncognito();
-            var bot = new Bot(new SeleniumEngine(chromeProvider));
+            bot = new Bot(new SeleniumEngine(chromeProvider));
             bot.Start();
             bot.Navigate(AmazonUrl);
             bot.WaitForPageLoad();
-            searchInput = bot.WaitForElement(".nav-input.nav-progressive-attribute", timeoutInSeconds: 10);
-            searchSubmitButton = bot.Find("id=nav-search-submit-button");
             cardSearcher = new AmazonCardSearcher(bot);
         }
 
-        public void Search(string product)
+        public async Task Search(string product)
         {
             _product = product;
+            searchInput = await bot.Retry(
+                () => bot.WaitForElement(".nav-input.nav-progressive-attribute", timeoutInSeconds: 5)
+            );
+            searchSubmitButton = bot.Find("id=nav-search-submit-button");
             searchInput.Type(product);
             searchSubmitButton.Click();
         }

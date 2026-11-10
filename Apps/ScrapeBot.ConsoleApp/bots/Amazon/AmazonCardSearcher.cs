@@ -16,8 +16,11 @@ namespace ScrapeBot.Apps.bots.Amazon
 
         public List<Card> SearchCards()
         {
-            var containers = bot.FindAll(
-                "xpath=//div[@data-component-type='s-search-result' and @data-index > 2]");
+            const string resultsSelector =
+                "xpath=//div[@data-component-type='s-search-result' and @data-index > 2]";
+
+            bot.WaitForElement(resultsSelector, timeoutInSeconds: 10);
+            var containers = bot.FindAll(resultsSelector, "Containers");
             
             var cards = new List<Card>();
 
@@ -50,7 +53,7 @@ namespace ScrapeBot.Apps.bots.Amazon
         private string GetProductDescription(IElement container)
         {
             var descriptionContainer = container.Find("xpath=.//div[@data-cy='title-recipe']");
-            return descriptionContainer.Find("name=h2").GetText();
+            return descriptionContainer?.Find("name=h2").GetText() ?? string.Empty;
         }
         private string GetReview(IElement container)
         {
@@ -62,31 +65,8 @@ namespace ScrapeBot.Apps.bots.Amazon
             var reviewContainer = container.TryFind("xpath=.//div[@data-cy='reviews-block']");
             var numberOfRatings = reviewContainer?.Find("xpath=.//a[contains(@aria-label, 'ratings')]").GetText();
             return numberOfRatings?.Length >= 3
-                ? DefineNumberFromString(numberOfRatings.Trim('(', ')'))
+                ? Bot.ParseAbbreviatedNumber(numberOfRatings.Trim('(', ')'))
                 : -1;
-        }
-        private int DefineNumberFromString(string input)
-        {
-            input = input.Trim();
-            var multiplier = 1m;
-
-            if (input.EndsWith("K", StringComparison.OrdinalIgnoreCase))
-            {
-                multiplier = 1_000m;
-                input = input[..^1];
-            }
-            else if (input.EndsWith("M", StringComparison.OrdinalIgnoreCase))
-            {
-                multiplier = 1_000_000m;
-                input = input[..^1];
-            }
-
-            if (!decimal.TryParse(input, NumberStyles.Number, CultureInfo.InvariantCulture, out var value))
-            {
-                throw new FormatException($"'{input}' is not a valid rating count.");
-            }
-
-            return checked((int)(value * multiplier));
         }
         private string GetPriceSymbol(IElement container)
         {
@@ -112,7 +92,7 @@ namespace ScrapeBot.Apps.bots.Amazon
         }
         private string GetImg(IElement container)
         {
-            return bot.WaitFor<string>(() => container.Find("img.s-image").GetAttribute("src"), 10);
+            return bot.WaitFor<string>(() => container?.TryFind("img.s-image").GetAttribute("src"), 10) ?? string.Empty;
         }
     }
 }
