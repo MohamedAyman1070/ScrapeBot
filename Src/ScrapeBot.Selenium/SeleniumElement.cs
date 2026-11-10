@@ -85,27 +85,27 @@ namespace ScrapeBot.Selenium
 
         public string? GetAttribute(string attributeName)
         {
-            return _element.GetAttribute(attributeName);
+            return _element?.GetAttribute(attributeName) ?? string.Empty;
         }
 
         public string GetInnerHTML()
         {
-            return _element.GetAttribute("innerHTML")!;
+            return _element?.GetAttribute("innerHTML") ?? string.Empty;
         }
 
         public string? GetScopeHTML()
         {
-            return _element.GetAttribute("outerHTML");
+            return _element?.GetAttribute("outerHTML") ?? string.Empty;
         }
 
         public string GetTagName()
         {
-            return _element.TagName;
+            return _element?.TagName ?? string.Empty;
         }
 
         public string? GetText()
         {
-            return _element.Text.Count() > 0 ? _element.Text : _element.GetAttribute("textContent");
+            return _element?.Text.Count() > 0 ? _element.Text : _element?.GetAttribute("textContent");
         }
 
         public bool IsClickable()
