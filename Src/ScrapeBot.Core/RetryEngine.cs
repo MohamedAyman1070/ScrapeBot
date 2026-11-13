@@ -1,38 +1,59 @@
 
 namespace ScrapeBot.Core
 {
-        public class RetryEngine : IRetryEngine
+    public class RetryEngine : IRetryEngine
     {
-        public async Task<T> Retry<T>(Func<Task<T>> func, int attempts = 3, Action? OnFailure = null,int delayMs =500)
+        public async Task<T> RetryAsync<T>(Func<Task<T>> func, int attempts = 3, Action? onFailure = null, int delayMs = 500)
         {
-             for (int i = 0; i < attempts; i++)
-            {
-                try {
-                    return await func(); 
-                 }
-                catch (Exception ex)
-                {
-                    if (i < attempts - 1) await Task.Delay(delayMs);
-                }
-            }
+        ArgumentNullException.ThrowIfNull(func);
+        ValidateRetryOptions(attempts, delayMs);
 
-            if (OnFailure is not null)  OnFailure();
-            throw new Exception("retry exhusted");
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await func();
+            }
+            catch when (attempt < attempts)
+            {
+                await Task.Delay(delayMs);
+            }
+            catch
+            {
+                onFailure?.Invoke();
+                throw;
+            }
+        }
         }
 
-        public async Task Retry(Func<Task> func, int attempts = 3, Action? OnFailure = null,int delayMs=500)
+        public async Task RetryAsync(Func<Task> func, int attempts = 3, Action? onFailure = null, int delayMs = 500)
         {
-            for (int i = 0; i < attempts; i++)
-            {
-                try {  await func(); return; }
-                catch (Exception ex)
-                {
-                    if (i < attempts - 1) await Task.Delay(delayMs);
-                }
-            }
+        ArgumentNullException.ThrowIfNull(func);
+        ValidateRetryOptions(attempts, delayMs);
 
-            if (OnFailure is not null)  OnFailure();
-            throw new Exception("retry exhusted");
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await func();
+                return;
+            }
+            catch when (attempt < attempts)
+            {
+                await Task.Delay(delayMs);
+            }
+            catch
+            {
+                onFailure?.Invoke();
+                throw;
+            }
+        }
+        }
+
+        private static void ValidateRetryOptions(int attempts, int delayMs)
+        {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(attempts);
+        ArgumentOutOfRangeException.ThrowIfNegative(delayMs);
         }
     }
 }

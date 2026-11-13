@@ -1,12 +1,14 @@
 ﻿
+using System.Globalization;
+
 namespace ScrapeBot.Core;
 
 public class Bot
 {
-    private IBrowserDriver _browserDriver;
-    private ILocator _locator;
-    private IWaitEngine _waitEngine;
-    private IRetryEngine _retryEngine;
+    private readonly IBrowserDriver _browserDriver;
+    private readonly ILocator _locator;
+    private readonly IWaitEngine _waitEngine;
+    private readonly IRetryEngine _retryEngine;
 
     public Bot(IBrowserEngine browserEngine)
     {
@@ -15,102 +17,94 @@ public class Bot
         _waitEngine = browserEngine.GetWaitEngine();
         _retryEngine = new RetryEngine();
     }
-   
-    public void Start()
+
+    public Task StartAsync()
     {
-        _browserDriver.Open();
+        return _browserDriver.OpenAsync();
     }
 
-    public void Stop()
+    public Task StopAsync()
     {
-        _browserDriver.Close();
+        return _browserDriver.CloseAsync();
     }
 
-    public void Navigate(string url)
+    public Task NavigateAsync(string url)
     {
-        _browserDriver.Navigate(url);
+        return _browserDriver.NavigateAsync(url);
     }
 
-    public void Back()
+    public Task BackAsync()
     {
-        _browserDriver.Back();
+        return _browserDriver.BackAsync();
     }
 
-    public void Forward()
+    public Task ForwardAsync()
     {
-        _browserDriver.Forward();
+        return _browserDriver.ForwardAsync();
     }
 
-    public void Refresh()
+    public Task RefreshAsync()
     {
-        _browserDriver.Refresh();
+        return _browserDriver.RefreshAsync();
     }
-    public string GetCurrentUrl()
+    public Task<string> GetCurrentUrlAsync()
     {
-        return _browserDriver.GetCurrentUrl();
+        return _browserDriver.GetCurrentUrlAsync();
     }
-    public string GetWindowTitle()
+    public Task<string> GetWindowTitleAsync()
     {
-        return _browserDriver.GetWindowTitle();
+        return _browserDriver.GetWindowTitleAsync();
     }
-    public byte[] TakeScreenshot()
+    public Task<byte[]> TakeScreenshotAsync()
     {
-        return _browserDriver.TakeScreenshot();
+        return _browserDriver.TakeScreenshotAsync();
     }
-    public void Quit()
+    public Task QuitAsync()
     {
-        _browserDriver.Quit();
+        return _browserDriver.QuitAsync();
     }
-    
-    public IElement Find(string selector)
+
+    public Task<IElement> FindAsync(string selector, string? name = null)
     {
-        return _locator.Find(selector); 
+        return _locator.FindAsync(selector, name);
     }
-    public IElement? TryFind(string selector)
+    public Task<IElement?> TryFindAsync(string selector, string? name = null)
     {
-        return _locator.TryFind(selector);
+        return _locator.TryFindAsync(selector, name);
     }
-    public IEnumerable<IElement> FindAll(string selector)
+    public Task<IEnumerable<IElement>> FindAllAsync(string selector, string? name = null)
     {
-        return _locator.FindMany(selector);
+        return _locator.FindManyAsync(selector, name);
     }
-    
-    public string GetPageSource()
+
+    public Task<string> GetPageSourceAsync()
     {
-        return _browserDriver.GetPageSource();
+        return _browserDriver.GetPageSourceAsync();
     }
-    public IElement WaitForElement(string selector, Condition condition = Condition.Visible, int timeoutInSeconds = 3)
+    public Task<IElement> WaitForElementAsync(string selector, Condition condition = Condition.Visible, int timeoutInSeconds = 3)
     {
-        return _waitEngine.WaitForElement(selector, condition, timeoutInSeconds);
+        return _waitEngine.WaitForElementAsync(selector, condition, timeoutInSeconds);
     }
-    public Bot WaitForPageLoad(int timeoutInSeconds = 3)
+    public async Task<Bot> WaitForPageLoadAsync(int timeoutInSeconds = 3)
     {
-        _waitEngine.WaitForPageLoad(timeoutInSeconds);
+        await _waitEngine.WaitForPageLoadAsync(timeoutInSeconds);
         return this;
     }
-    public Bot WaitForURLContains(string urlFragment, int timeoutInSeconds = 3)
+    public async Task<Bot> WaitForURLContainsAsync(string urlFragment, int timeoutInSeconds = 3)
     {
-        _waitEngine.WaitForURLContains(urlFragment, timeoutInSeconds);
-        return this; 
+        await _waitEngine.WaitForURLContainsAsync(urlFragment, timeoutInSeconds);
+        return this;
     }
-    public async Task Retry(Action func,int attempts=3, Action? onFailure= null, int delayMs =500)
+    public Task RetryAsync(Func<Task> func, int attempts = 3, Action? onFailure = null, int delayMs = 500)
     {
-        await _retryEngine.Retry(() =>
-        {
-            func();
-            return Task.FromResult(true);
-        }, attempts, onFailure, delayMs);
+        return _retryEngine.RetryAsync(func, attempts, onFailure, delayMs);
     }
-    public async Task<T> Retry<T>(Func<T> func,int attempts=3, Action? onFailure= null, int delayMs=500)
+    public Task<T> RetryAsync<T>(Func<Task<T>> func, int attempts = 3, Action? onFailure = null, int delayMs = 500)
     {
-        return await _retryEngine.Retry(() =>
-        {
-            var result = func();
-            return Task.FromResult(result);
-        } ,  attempts, onFailure, delayMs);
+        return _retryEngine.RetryAsync(func, attempts, onFailure, delayMs);
     }
-    public T WaitFor<T>(Func<T> func, int timeoutInSeconds=3)
+    public Task<T> WaitForAsync<T>(Func<Task<T>> func, int timeoutInSeconds = 3)
     {
-        return _waitEngine.WaitFor(func, timeoutInSeconds);
+        return _waitEngine.WaitForAsync(func, timeoutInSeconds);
     }
 }
