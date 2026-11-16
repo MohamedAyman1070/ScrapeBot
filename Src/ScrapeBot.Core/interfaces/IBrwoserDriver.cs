@@ -2,24 +2,24 @@ namespace ScrapeBot.Core
 {
     public interface IBrowserDriver
     {
-        Task OpenAsync();
-        Task CloseAsync();
-        Task NavigateAsync(string url);
+        Task OpenAsync(CancellationToken cancellationToken = default);
+        Task CloseAsync(CancellationToken cancellationToken = default);
+        Task NavigateAsync(string url, CancellationToken cancellationToken = default);
 
-        Task BackAsync();
+        Task BackAsync(CancellationToken cancellationToken = default);
 
-        Task QuitAsync();
-        Task ForwardAsync();
+        Task QuitAsync(CancellationToken cancellationToken = default);
+        Task ForwardAsync(CancellationToken cancellationToken = default);
 
-        Task<string> GetCurrentUrlAsync();
+        Task<string> GetCurrentUrlAsync(CancellationToken cancellationToken = default);
 
-        Task<string> GetWindowTitleAsync();
+        Task<string> GetWindowTitleAsync(CancellationToken cancellationToken = default);
 
-        Task RefreshAsync();
-        
-        Task<byte[]> TakeScreenshotAsync();
+        Task RefreshAsync(CancellationToken cancellationToken = default);
 
-        Task<string> GetPageSourceAsync();
+        Task<byte[]> TakeScreenshotAsync(CancellationToken cancellationToken = default);
+
+        Task<string> GetPageSourceAsync(CancellationToken cancellationToken = default);
 
     }
 }

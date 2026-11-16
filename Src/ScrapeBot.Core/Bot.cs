@@ -18,93 +18,91 @@ public class Bot
         _retryEngine = new RetryEngine();
     }
 
-    public Task StartAsync()
+    public Task StartAsync(CancellationToken cancellationToken = default)
     {
-        return _browserDriver.OpenAsync();
+        return _browserDriver.OpenAsync(cancellationToken);
     }
 
-    public Task StopAsync()
+    public Task StopAsync(CancellationToken cancellationToken = default)
     {
-        return _browserDriver.CloseAsync();
+        return _browserDriver.CloseAsync(cancellationToken);
     }
 
-    public Task NavigateAsync(string url)
+    public Task NavigateAsync(string url, CancellationToken cancellationToken = default)
     {
-        return _browserDriver.NavigateAsync(url);
+        return _browserDriver.NavigateAsync(url, cancellationToken);
     }
 
-    public Task BackAsync()
+    public Task BackAsync(CancellationToken cancellationToken = default)
     {
-        return _browserDriver.BackAsync();
+        return _browserDriver.BackAsync(cancellationToken);
     }
 
-    public Task ForwardAsync()
+    public Task ForwardAsync(CancellationToken cancellationToken = default)
     {
-        return _browserDriver.ForwardAsync();
+        return _browserDriver.ForwardAsync(cancellationToken);
     }
 
-    public Task RefreshAsync()
+    public Task RefreshAsync(CancellationToken cancellationToken = default)
     {
-        return _browserDriver.RefreshAsync();
+        return _browserDriver.RefreshAsync(cancellationToken);
     }
-    public Task<string> GetCurrentUrlAsync()
+    public Task<string> GetCurrentUrlAsync(CancellationToken cancellationToken = default)
     {
-        return _browserDriver.GetCurrentUrlAsync();
+        return _browserDriver.GetCurrentUrlAsync(cancellationToken);
     }
-    public Task<string> GetWindowTitleAsync()
+    public Task<string> GetWindowTitleAsync(CancellationToken cancellationToken = default)
     {
-        return _browserDriver.GetWindowTitleAsync();
+        return _browserDriver.GetWindowTitleAsync(cancellationToken);
     }
-    public Task<byte[]> TakeScreenshotAsync()
+    public Task<byte[]> TakeScreenshotAsync(CancellationToken cancellationToken = default)
     {
-        return _browserDriver.TakeScreenshotAsync();
+        return _browserDriver.TakeScreenshotAsync(cancellationToken);
     }
-    public Task QuitAsync()
+    public Task QuitAsync(CancellationToken cancellationToken = default)
     {
-        return _browserDriver.QuitAsync();
-    }
-
-    public Task<IElement> FindAsync(string selector, string? name = null)
-    {
-        return _locator.FindAsync(selector, name);
-    }
-    public Task<IElement?> TryFindAsync(string selector, string? name = null)
-    {
-        return _locator.TryFindAsync(selector, name);
-    }
-    public Task<IEnumerable<IElement>> FindAllAsync(string selector, string? name = null)
-    {
-        return _locator.FindManyAsync(selector, name);
+        return _browserDriver.QuitAsync(cancellationToken);
     }
 
-    public Task<string> GetPageSourceAsync()
+    public Task<IElement> FindAsync(string selector, string? name = null, CancellationToken cancellationToken = default)
     {
-        return _browserDriver.GetPageSourceAsync();
+        return _locator.FindAsync(selector, name, cancellationToken);
     }
-    public Task<IElement> WaitForElementAsync(string selector, Condition condition = Condition.Visible, int timeoutInSeconds = 3)
+    public Task<IElement?> TryFindAsync(string selector, string? name = null, CancellationToken cancellationToken = default)
     {
-        return _waitEngine.WaitForElementAsync(selector, condition, timeoutInSeconds);
+        return _locator.TryFindAsync(selector, name, cancellationToken);
     }
-    public async Task<Bot> WaitForPageLoadAsync(int timeoutInSeconds = 3)
+    public Task<IReadOnlyList<IElement>> FindManyAsync(string selector, string? name = null, CancellationToken cancellationToken = default)
     {
-        await _waitEngine.WaitForPageLoadAsync(timeoutInSeconds);
-        return this;
+        return _locator.FindManyAsync(selector, name, cancellationToken);
     }
-    public async Task<Bot> WaitForURLContainsAsync(string urlFragment, int timeoutInSeconds = 3)
+
+    public Task<string> GetPageSourceAsync(CancellationToken cancellationToken = default)
     {
-        await _waitEngine.WaitForURLContainsAsync(urlFragment, timeoutInSeconds);
-        return this;
+        return _browserDriver.GetPageSourceAsync(cancellationToken);
     }
-    public Task RetryAsync(Func<Task> func, int attempts = 3, Action? onFailure = null, int delayMs = 500)
+    public Task<IElement> WaitForElementAsync(string selector, Condition condition = Condition.Visible, int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
     {
-        return _retryEngine.RetryAsync(func, attempts, onFailure, delayMs);
+        return _waitEngine.WaitForElementAsync(selector, condition, timeoutInSeconds, cancellationToken);
     }
-    public Task<T> RetryAsync<T>(Func<Task<T>> func, int attempts = 3, Action? onFailure = null, int delayMs = 500)
+    public async Task WaitForPageLoadAsync(int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
     {
-        return _retryEngine.RetryAsync(func, attempts, onFailure, delayMs);
+        await _waitEngine.WaitForPageLoadAsync(timeoutInSeconds, cancellationToken);
     }
-    public Task<T> WaitForAsync<T>(Func<Task<T>> func, int timeoutInSeconds = 3)
+    public async Task WaitForURLContainsAsync(string urlFragment, int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
     {
-        return _waitEngine.WaitForAsync(func, timeoutInSeconds);
+        await _waitEngine.WaitForURLContainsAsync(urlFragment, timeoutInSeconds, cancellationToken);
+    }
+    public Task RetryAsync(Func<Task> func, int attempts = 3, Func<Exception, Task>? onFailure = null, int delayMs = 500, CancellationToken cancellationToken = default)
+    {
+        return _retryEngine.RetryAsync(func, attempts, onFailure, delayMs, cancellationToken);
+    }
+    public Task<T> RetryAsync<T>(Func<Task<T>> func, int attempts = 3, Func<Exception, Task>? onFailure = null, int delayMs = 500, CancellationToken cancellationToken = default)
+    {
+        return _retryEngine.RetryAsync(func, attempts, onFailure, delayMs, cancellationToken);
+    }
+    public Task<T> WaitForAsync<T>(Func<Task<T>> func, int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
+    {
+        return _waitEngine.WaitForAsync(func, timeoutInSeconds, cancellationToken);
     }
 }
