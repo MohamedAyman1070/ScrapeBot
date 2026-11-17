@@ -8,55 +8,146 @@ namespace ScrapeBot.Selenium
     public class SeleniumElement : IElement
     {
         private readonly IWebElement _element;
-        public SeleniumElement(IWebElement element, IReadOnlyList<PathNode>? path = null) 
+        public SeleniumElement(IWebElement element, IReadOnlyList<PathNode>? path = null)
         {
             _element = element;
-            this.path = path ?? Array.Empty<PathNode>();
+            Path = path ?? Array.Empty<PathNode>();
         }
 
-        public IReadOnlyList<PathNode> path {get; }
+        public IReadOnlyList<PathNode> Path { get; }
 
-        public string Name {get; set;}
-        public string Selector {get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Selector { get; set; } = string.Empty;
 
-        public void Click()
+        public Task<string?> GetTextAsync(CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(GetText());
+        }
+        public Task<string?> GetAttributeAsync(string attributeName, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(GetAttribute(attributeName));
+        }
+        public Task ClickAsync(CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            Click();
+            return Task.CompletedTask;
+        }
+        public Task TypeAsync(string text, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            Type(text);
+            return Task.CompletedTask;
+        }
+        public Task SendKeysAsync(string text, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            SendKeys(text);
+            return Task.CompletedTask;
+        }
+
+        public Task<string> GetOuterHTMLAsync(CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(GetScopeHTML() ?? string.Empty);
+        }
+
+        public Task<string> GetInnerHTMLAsync(CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(GetInnerHTML());
+        }
+
+        public Task<string> GetTagNameAsync(CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(GetTagName());
+        }
+
+        public Task<bool> IsVisibleAsync(CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(IsVisible());
+        }
+
+        public Task<bool> IsClickableAsync(CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(IsClickable());
+        }
+
+        public Task<bool> IsEnabledAsync(CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(IsEnabled());
+        }
+
+        public Task<bool> ContainsTextAsync(string text, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(ContainText(text));
+        }
+
+        public Task<IElement> FindAsync(string selector, string? name = null, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(Find(selector, name));
+        }
+
+        public Task<IElement?> TryFindAsync(string selector, string? name = null, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(TryFind(selector, name));
+        }
+
+        public Task<IReadOnlyList<IElement>> FindManyAsync(string selector, string? name = null, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult<IReadOnlyList<IElement>>(FindMany(selector, name).ToArray());
+        }
+
+        internal void Click()
         {
             _element.Click();
         }
 
-        public bool ContainText(string text)
+        internal bool ContainText(string text)
         {
-            return GetText()!.Contains(text);
+            return GetText()?.Contains(text) == true;
         }
 
-        public IElement Find(string selector, string? name = null)
+        internal IElement Find(string selector, string? name = null)
         {
-            Name = name??"Element";
+            Name = name ?? "Element";
             Selector = selector;
             PathNode node = PathNode.CreateFound(this);
-            var attemptForNewPath = path.Append(node).ToList();
+            var attemptForNewPath = Path.Append(node).ToList();
             try
             {
-               var nestedElement = new SeleniumElement(_element.FindElement(SelectorParser.Parse(selector)), attemptForNewPath);
-               return nestedElement;
-            }catch (NoSuchElementException ex)
+                var nestedElement = new SeleniumElement(_element.FindElement(SelectorParser.Parse(selector)), attemptForNewPath);
+                return nestedElement;
+            }
+            catch (NoSuchElementException ex)
             {
                 attemptForNewPath[^1] = PathNode.CreateNotFound(this);
                 throw new ElementNotFoundException(attemptForNewPath);
             }
         }
 
-        public IEnumerable<IElement> FindMany(string selector, string? name = null)
+        internal IEnumerable<IElement> FindMany(string selector, string? name = null)
         {
-            Name = name??"List";
+            Name = name ?? "List";
             Selector = selector;
-            var newListPath = path.Append(PathNode.CreateList(this)).ToList();
+            var newListPath = Path.Append(PathNode.CreateList(this)).ToList();
 
             var elements = _element.FindElements(SelectorParser.Parse(selector))
                 .Select((element, index) =>
                 {
+                    //instead of creating two elements, make the Path mutable 
                     var elementForSnapshot = new SeleniumElement(element, newListPath);
-                    elementForSnapshot.Name = name+"_"+index??$"Element {index}";
+                    elementForSnapshot.Name = name is null ? $"Element {index}" : $"{name}_{index}";
                     var elementNode = PathNode.CreateFound(elementForSnapshot, index);
 
                     return (IElement)new SeleniumElement(
@@ -67,11 +158,10 @@ namespace ScrapeBot.Selenium
             if (elements.Count == 0)
             {
                 newListPath[^1] = PathNode.CreateNotFound(this);
-                throw new ElementNotFoundException(newListPath);
             }
             return elements;
         }
-        public IElement? TryFind(string selector, string? name = null)
+        internal IElement? TryFind(string selector, string? name = null)
         {
             try
             {
@@ -83,63 +173,63 @@ namespace ScrapeBot.Selenium
             }
         }
 
-        public string? GetAttribute(string attributeName)
+        internal string? GetAttribute(string attributeName)
         {
             return _element?.GetAttribute(attributeName) ?? string.Empty;
         }
 
-        public string GetInnerHTML()
+        internal string GetInnerHTML()
         {
             return _element?.GetAttribute("innerHTML") ?? string.Empty;
         }
 
-        public string? GetScopeHTML()
+        internal string? GetScopeHTML()
         {
             return _element?.GetAttribute("outerHTML") ?? string.Empty;
         }
 
-        public string GetTagName()
+        internal string GetTagName()
         {
             return _element?.TagName ?? string.Empty;
         }
 
-        public string? GetText()
+        internal string? GetText()
         {
             return _element?.Text.Count() > 0 ? _element.Text : _element?.GetAttribute("textContent");
         }
 
-        public bool IsClickable()
+        internal bool IsClickable()
+        {
+            return _element.Displayed && _element.Enabled;
+        }
+
+        internal bool IsDisabled()
         {
             throw new NotImplementedException();
         }
 
-        public bool IsDisabled()
-        {
-            throw new NotImplementedException();
-        }
-
-        public bool IsEnabled()
+        internal bool IsEnabled()
         {
             return _element.Enabled;
         }
 
-        public bool IsExist()
+        internal bool IsExist()
         {
             return false;
         }
 
-        public bool IsVisible()
+        internal bool IsVisible()
         {
             return _element.Displayed;
         }
 
-        public void SendKeys(string text)
+        internal void SendKeys(string text)
         {
-            throw new NotImplementedException();
+            _element.SendKeys(text);
         }
 
 
-        public void Type(string text)
+        internal void Type(string text)
         {
             _element.SendKeys(text);
         }
