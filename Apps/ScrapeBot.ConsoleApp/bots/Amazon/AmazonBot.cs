@@ -21,7 +21,7 @@ namespace ScrapeBot.Apps.bots.Amazon
             cardSearcher = new AmazonCardSearcher(bot);
         }
 
-        public async Task CreateAsync(CancellationToken cancellationToken = default)
+        public async Task OpenAsync(CancellationToken cancellationToken = default)
         {
             await bot.StartAsync(cancellationToken);
             await bot.NavigateAsync(AmazonUrl, cancellationToken);

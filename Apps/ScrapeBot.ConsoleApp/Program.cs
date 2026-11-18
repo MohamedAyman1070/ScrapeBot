@@ -1,4 +1,5 @@
 ﻿using ScrapeBot.Apps.bots.Amazon;
+using ScrapeBot.Apps.bots.TempMail;
 using ScrapeBot.Core;
 using ScrapeBot.Selenium;
 using ScrapeBot.Selenium.BrowserProvider;
@@ -56,15 +57,18 @@ string URL4 = "http://facebook.com";
 
 
 
-AmazonBot amazonBot = new AmazonBot();
+// AmazonBot amazonBot = new AmazonBot();
 
-await amazonBot.CreateAsync();
-try
-{
-    await amazonBot.SearchAsync("laptops");
-    await amazonBot.RunAsync();
-}
-finally
-{
-    await amazonBot.StopAsync();
-}
+// await amazonBot.CreateAsync();
+// try
+// {
+//     await amazonBot.SearchAsync("laptops");
+//     await amazonBot.RunAsync();
+// }
+// finally
+// {
+//     await amazonBot.StopAsync();
+// }
+
+TempMailBot tempMailBot = new TempMailBot();
+await tempMailBot.run();
