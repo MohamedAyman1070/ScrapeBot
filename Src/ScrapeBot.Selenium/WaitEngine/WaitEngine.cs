@@ -1,12 +1,8 @@
 using OpenQA.Selenium;
-using OpenQA.Selenium.DevTools.V151.Audits;
-using OpenQA.Selenium.Support.Extensions;
 using OpenQA.Selenium.Support.UI;
 using ScrapeBot.Core;
-using ScrapeBot.Selenium;
-using ScrapeBot.Selenium.WaitEngine;
 
-namespace ScrapBot.Selenium.WaitEngine
+namespace ScrapeBot.Selenium.WaitEngine
 {
     // Not thread-safe: one engine per bot. Timeout is mutated per call.
     public class SeleniumWaitEngine : IWaitEngine
