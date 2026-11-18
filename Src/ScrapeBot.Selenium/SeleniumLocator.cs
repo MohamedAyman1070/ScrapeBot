@@ -13,64 +13,92 @@ namespace ScrapeBot.Selenium
         {
             _browserDriver = browserDriver;
         }
-        public IElement Find(string selector, string? name = null)
+
+        public Task<IElement> FindAsync(string selector, string? name = null, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(Find(selector, name));
+        }
+        public Task<IReadOnlyList<IElement>> FindManyAsync(string selector, string? name = null, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult<IReadOnlyList<IElement>>(FindMany(selector, name).ToArray());
+        }
+        public Task<IElement?> TryFindAsync(string selector, string? name = null, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(TryFind(selector, name));
+        }
+        internal IElement Find(string selector, string? name = null)
         {
             PathNode pathNode = GetDummyPathNode(name, selector, NodeType.NotFound);
             try
             {
                 var element = _browserDriver.GetDriver().FindElement(SelectorParser.Parse(selector));
-                pathNode = new PathNode(new ElementSnapshot(new SeleniumElement(element, [pathNode])), NodeType.Element);
-                return new SeleniumElement(element,[pathNode]);   
-            }catch(NoSuchElementException)
+                var seleniumElement = new SeleniumElement(element, [pathNode])
+                {
+                    Name = name ?? string.Empty,
+                    Selector = selector
+                };
+                pathNode = PathNode.CreateFound(seleniumElement);
+                return seleniumElement;
+            }
+            catch (NoSuchElementException)
             {
-                throw new ElementNotFoundException(new SeleniumElement(null, [pathNode]).path);
+                throw new ElementNotFoundException(new SeleniumElement(null, [pathNode]).Path);
             }
         }
 
-        private PathNode GetDummyPathNode(string? name, string selector , NodeType nodeType = NodeType.Element)
+        private PathNode GetDummyPathNode(string? name, string selector, NodeType nodeType = NodeType.Element)
         {
             var dummyElement = new SeleniumElement(null)
             {
-                Name = name,
+                Name = name ?? string.Empty,
                 Selector = selector
             };
-            return new PathNode(new ElementSnapshot(dummyElement),nodeType);
+            return new PathNode(new ElementSnapshot(dummyElement), nodeType);
         }
 
-        public IEnumerable<IElement> FindMany(string selector, string? name = null)
+        internal IEnumerable<IElement> FindMany(string selector, string? name = null)
         {
+            //listNode is never used , 
             PathNode listNode = GetDummyPathNode(name, selector, NodeType.List);
             var elements = _browserDriver.GetDriver()
             .FindElements(SelectorParser.Parse(selector))
-            .Select((e, index) => {
-                
-                ElementSnapshot snapshot = new ElementSnapshot(new SeleniumElement(e, [listNode]))
+            .Select((e, index) =>
+            {
+
+                var dummyElement = new SeleniumElement(e, [listNode])
                 {
-                    Name = name+"_"+index??$"Element {index}",
+                    Name = name is null ? $"Element {index}" : $"{name}_{index}",
                     Selector = selector
                 };
 
-                PathNode pathNode = new PathNode(snapshot, NodeType.Element, index);
-                
+                PathNode pathNode = PathNode.CreateFound(dummyElement, index);
+
                 var innerElement = new SeleniumElement(e, [listNode, pathNode])
                 {
-                    Name = name+"_"+index??$"Element {index}",
+                    Name = name is null ? $"Element {index}" : $"{name}_{index}",
                     Selector = selector
                 };
-                
-                
+
+
                 return (IElement)innerElement;
-                })
+            })
             .ToList();
-            if(elements.Count == 0)
+            if (elements.Count == 0)
             {
-                listNode = PathNode.CreateNotFound(new SeleniumElement(null, [listNode]));
-                throw new ElementNotFoundException(new SeleniumElement(null, [listNode]).path);
+                var NotFoundList = new SeleniumElement(null, [listNode])
+                {
+                    Name = name ?? string.Empty,
+                    Selector = selector
+                };
+
             }
             return elements;
         }
 
-        public IElement? TryFind(string selector, string? name = null)
+        internal IElement? TryFind(string selector, string? name = null)
         {
             try
             {

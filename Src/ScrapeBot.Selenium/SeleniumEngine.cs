@@ -1,4 +1,4 @@
-using ScrapBot.Selenium.WaitEngine;
+using ScrapeBot.Selenium.WaitEngine;
 using ScrapeBot.Core;
 using ScrapeBot.Selenium.BrowserProvider;
 
