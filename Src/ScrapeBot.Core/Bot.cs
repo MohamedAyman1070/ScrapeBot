@@ -101,8 +101,8 @@ public class Bot
     {
         return _retryEngine.RetryAsync(func, attempts, onFailure, delayMs, cancellationToken);
     }
-    public Task<T> WaitForAsync<T>(Func<Task<T>> func, int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
-    {
-        return _waitEngine.WaitForAsync(func, timeoutInSeconds, cancellationToken);
-    }
+    // public Task<T> WaitForAsync<T>(Func<Task<T>> func, int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
+    // {
+    //     return _waitEngine.WaitForAsync(func, timeoutInSeconds, cancellationToken);
+    // }
 }
