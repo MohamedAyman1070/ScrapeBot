@@ -8,32 +8,39 @@ namespace ScrapeBot.Apps.bots.Amazon
     public class AmazonBot
     {
         private const string AmazonUrl = "http://amazon.eg";
-        private  IElement searchInput;
-        private  IElement searchSubmitButton;
         private readonly AmazonCardSearcher cardSearcher;
-        private string _product;
-        private List<Card> cards;
+        private string _product = string.Empty;
+        private List<Card> cards = new();
         private readonly Bot bot;
+
         public AmazonBot()
         {
             var chromeProvider = new ChromeProvider();
             chromeProvider.WithIncognito();
             bot = new Bot(new SeleniumEngine(chromeProvider));
-            bot.Start();
-            bot.Navigate(AmazonUrl);
-            bot.WaitForPageLoad();
             cardSearcher = new AmazonCardSearcher(bot);
         }
 
-        public async Task Search(string product)
+        public async Task CreateAsync(CancellationToken cancellationToken = default)
+        {
+            await bot.StartAsync(cancellationToken);
+            await bot.NavigateAsync(AmazonUrl, cancellationToken);
+            await bot.WaitForPageLoadAsync(cancellationToken: cancellationToken);
+        }
+
+        public async Task SearchAsync(string product, CancellationToken cancellationToken = default)
         {
             _product = product;
-            searchInput = await bot.Retry(
-                () => bot.WaitForElement(".nav-input.nav-progressive-attribute", timeoutInSeconds: 5)
-            );
-            searchSubmitButton = bot.Find("id=nav-search-submit-button");
-            searchInput.Type(product);
-            searchSubmitButton.Click();
+            var searchInput = await bot.WaitForElementAsync(
+                ".nav-input.nav-progressive-attribute",
+                timeoutInSeconds: 5,
+                cancellationToken: cancellationToken);
+            var searchSubmitButton = await bot.FindAsync(
+                "id=nav-search-submit-button",
+                cancellationToken: cancellationToken);
+
+            await searchInput.TypeAsync(product, cancellationToken);
+            await searchSubmitButton.ClickAsync(cancellationToken);
         }
 
         public void GetCurrentProduct()
@@ -41,18 +48,21 @@ namespace ScrapeBot.Apps.bots.Amazon
             Console.WriteLine($"Current Product: {_product}");
         }
 
-        public void CollectCards()
+        public async Task CollectCardsAsync(CancellationToken cancellationToken = default)
         {
-            cards = cardSearcher.SearchCards();
+            cards = await cardSearcher.SearchCardsAsync(cancellationToken);
         }
 
-        public void Run()
+        public async Task RunAsync(CancellationToken cancellationToken = default)
         {
-            CollectCards();
+            await CollectCardsAsync(cancellationToken);
             foreach (var card in cards)
             {
                 card.Print();
             }
         }
+
+        public Task StopAsync(CancellationToken cancellationToken = default) =>
+            bot.QuitAsync(cancellationToken);
     }
 }

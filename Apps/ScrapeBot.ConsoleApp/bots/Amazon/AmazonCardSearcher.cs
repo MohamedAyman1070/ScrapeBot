@@ -1,7 +1,7 @@
-using System.Globalization;
 using ScrapeBot.Apps.bots.Amazon.Models;
 using ScrapeBot.Apps.Writer;
 using ScrapeBot.Core;
+using ScrapeBot.Core.Utils;
 
 namespace ScrapeBot.Apps.bots.Amazon
 {
@@ -14,85 +14,133 @@ namespace ScrapeBot.Apps.bots.Amazon
             this.bot = bot;
         }
 
-        public List<Card> SearchCards()
+        public async Task<List<Card>> SearchCardsAsync(CancellationToken cancellationToken = default)
         {
             const string resultsSelector =
                 "xpath=//div[@data-component-type='s-search-result' and @data-index > 2]";
 
-            bot.WaitForElement(resultsSelector, timeoutInSeconds: 10);
-            var containers = bot.FindAll(resultsSelector, "Containers");
-            
-            var cards = new List<Card>();
+            await bot.WaitForElementAsync(resultsSelector, timeoutInSeconds: 10, cancellationToken: cancellationToken);
+            var containers = await bot.FindManyAsync(resultsSelector, "Containers", cancellationToken);
+            var cards = new List<Card>(containers.Count);
 
             foreach (var container in containers)
             {
-                cards.Add(ExtractCard(container));
+                cancellationToken.ThrowIfCancellationRequested();
+                cards.Add(await ExtractCardAsync(container, cancellationToken));
             }
 
             return cards;
         }
 
-        private Card ExtractCard(IElement container)
+        private async Task<Card> ExtractCardAsync(IElement container, CancellationToken cancellationToken)
         {
-            HtmlWriter.Write("CardContainer.html", container.GetScopeHTML());
+            var htmlScope = await container.GetOuterHTMLAsync(cancellationToken);
+            await HtmlWriter.WriteAsync("CardContainer.html", htmlScope, cancellationToken);
 
-            var card = new Card
+            return new Card
             {
-                Img = GetImg(container),
-                ProductDescription = GetProductDescription(container),
-                Review = GetReview(container),
-                NumberOfRating = GetNumberOfRatings(container),
-                PriceSymbol = GetPriceSymbol(container),
-                Price = GetPrice(container),
-                DeleveryDate = GetDeleveryDate(container),
-                AddToCartBtn = GetAddToCartBtn(container)   ,
+                Img = await GetImgAsync(container, cancellationToken),
+                ProductDescription = await GetProductDescriptionAsync(container, cancellationToken),
+                Review = await GetReviewAsync(container, cancellationToken),
+                NumberOfRating = await GetNumberOfRatingsAsync(container, cancellationToken),
+                PriceSymbol = await GetPriceSymbolAsync(container, cancellationToken),
+                Price = await GetPriceAsync(container, cancellationToken),
+                DeleveryDate = await GetDeleveryDateAsync(container, cancellationToken),
+                AddToCartBtn = await GetAddToCartBtnAsync(container, cancellationToken),
             };
-            return card;
         }
 
-        private string GetProductDescription(IElement container)
+        private Task<string> GetProductDescriptionAsync(IElement container, CancellationToken cancellationToken) =>
+            GetNestedTextAsync(
+                container,
+                "xpath=.//div[@data-cy='title-recipe']",
+                "name=h2",
+                cancellationToken);
+
+        private Task<string> GetReviewAsync(IElement container, CancellationToken cancellationToken) =>
+            GetNestedTextAsync(
+                container,
+                "xpath=.//div[@data-cy='reviews-block']",
+                "name=span",
+                cancellationToken);
+
+        private async Task<int> GetNumberOfRatingsAsync(IElement container, CancellationToken cancellationToken)
         {
-            var descriptionContainer = container.Find("xpath=.//div[@data-cy='title-recipe']");
-            return descriptionContainer?.Find("name=h2").GetText() ?? string.Empty;
-        }
-        private string GetReview(IElement container)
-        {
-            var reviewContainer = container.TryFind("xpath=.//div[@data-cy='reviews-block']");
-            return reviewContainer?.Find("name=span").GetText() ?? string.Empty;
-        }
-        private int GetNumberOfRatings(IElement container)
-        {
-            var reviewContainer = container.TryFind("xpath=.//div[@data-cy='reviews-block']");
-            var numberOfRatings = reviewContainer?.Find("xpath=.//a[contains(@aria-label, 'ratings')]").GetText();
-            return numberOfRatings?.Length >= 3
-                ? Bot.ParseAbbreviatedNumber(numberOfRatings.Trim('(', ')'))
+            var numberOfRatings = await GetNestedTextAsync(
+                container,
+                "xpath=.//div[@data-cy='reviews-block']",
+                "xpath=.//a[contains(@aria-label, 'ratings')]",
+                cancellationToken);
+
+            return numberOfRatings.Length >= 3
+                ? NumberParser.ParseAbbreviatedNumber(numberOfRatings.Trim('(', ')'))
                 : -1;
         }
-        private string GetPriceSymbol(IElement container)
+
+        private Task<string> GetPriceSymbolAsync(IElement container, CancellationToken cancellationToken) =>
+            GetNestedTextAsync(
+                container,
+                "xpath=.//a[@aria-describedby='price-link']",
+                "span.a-price-symbol",
+                cancellationToken);
+
+        private Task<string> GetPriceAsync(IElement container, CancellationToken cancellationToken) =>
+            GetNestedTextAsync(
+                container,
+                "xpath=.//a[@aria-describedby='price-link']",
+                "span.a-price-whole",
+                cancellationToken);
+
+        private Task<string> GetDeleveryDateAsync(IElement container, CancellationToken cancellationToken) =>
+            GetNestedTextAsync(
+                container,
+                "xpath=.//div[@data-cy='delivery-block']",
+                "id=WVCRIAFWG",
+                cancellationToken);
+
+        private async Task<IElement?> GetAddToCartBtnAsync(IElement container, CancellationToken cancellationToken)
         {
-            var priceContainer = container.TryFind("xpath=.//a[@aria-describedby='price-link']");
-            return priceContainer?.Find("span.a-price-symbol").GetText() ?? string.Empty;
+            var shippingContainer = await container.TryFindAsync(
+                "xpath=.//div[@data-csa-c-content-id='s-search-add-to-cart-action']",
+                ct: cancellationToken);
+
+            return shippingContainer is null
+                ? null
+                : await shippingContainer.TryFindAsync(
+                    ".puis-atcb-button input[name='submit.addToCart']",
+                    ct: cancellationToken);
         }
-        private string GetPrice(IElement container)
+
+        private async Task<string> GetImgAsync(IElement container, CancellationToken cancellationToken)
         {
-            var priceContainer = container.TryFind("xpath=.//a[@aria-describedby='price-link']");
-            return priceContainer?.Find("span.a-price-whole").GetText() ?? string.Empty;
+            var image = await container.TryFindAsync("img.s-image", ct: cancellationToken);
+            if (image is null)
+            {
+                return string.Empty;
+            }
+
+            return await image.GetAttributeAsync("src", cancellationToken) ?? string.Empty;
         }
-        private string GetDeleveryDate(IElement container)
+
+        private static async Task<string> GetNestedTextAsync(
+            IElement container,
+            string parentSelector,
+            string childSelector,
+            CancellationToken cancellationToken)
         {
-            var deliveryContainer = container.TryFind("xpath=.//div[@data-cy='delivery-block']");
-            return deliveryContainer?.TryFind("id=WVCRIAFWG")?.GetText() ?? string.Empty;
-        }
-        private IElement? GetAddToCartBtn(IElement container)
-        {
-            var shippingContainer = container.TryFind(
-                "xpath=.//div[@data-csa-c-content-id='s-search-add-to-cart-action']");
-            return shippingContainer?.TryFind(
-                ".puis-atcb-button input[name='submit.addToCart']") ;
-        }
-        private string GetImg(IElement container)
-        {
-            return bot.WaitFor<string>(() => container?.TryFind("img.s-image").GetAttribute("src"), 10) ?? string.Empty;
+            var parent = await container.TryFindAsync(parentSelector, ct: cancellationToken);
+            if (parent is null)
+            {
+                return string.Empty;
+            }
+
+            var child = await parent.TryFindAsync(childSelector, ct: cancellationToken);
+            if (child is null)
+            {
+                return string.Empty;
+            }
+
+            return await child.GetTextAsync(cancellationToken) ?? string.Empty;
         }
     }
 }

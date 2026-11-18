@@ -58,6 +58,13 @@ string URL4 = "http://facebook.com";
 
 AmazonBot amazonBot = new AmazonBot();
 
-
-await amazonBot.Search("laptops");
-amazonBot.Run();
+await amazonBot.CreateAsync();
+try
+{
+    await amazonBot.SearchAsync("laptops");
+    await amazonBot.RunAsync();
+}
+finally
+{
+    await amazonBot.StopAsync();
+}
