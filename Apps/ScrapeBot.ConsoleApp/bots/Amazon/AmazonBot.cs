@@ -56,11 +56,15 @@ namespace ScrapeBot.Apps.bots.Amazon
         public async Task RunAsync(CancellationToken cancellationToken = default)
         {
             await CollectCardsAsync(cancellationToken);
+            await bot.ExportJson(cards, "amazon_cards", cancellationToken);
+            await bot.ExportToExcel(cards, "amazon_cards", cancellationToken);
+
             foreach (var card in cards)
             {
                 card.Print();
             }
         }
+
 
         public Task StopAsync(CancellationToken cancellationToken = default) =>
             bot.QuitAsync(cancellationToken);

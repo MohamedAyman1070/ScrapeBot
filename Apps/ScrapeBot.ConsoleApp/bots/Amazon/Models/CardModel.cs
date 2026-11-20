@@ -4,13 +4,13 @@ namespace ScrapeBot.Apps.bots.Amazon.Models
 {
     public class Card
     {
-        public string? Img;
-        public string? ProductDescription;
-        public string? Review;
-        public int?    NumberOfRating; 
-        public string? Price; 
-        public string? PriceSymbol ;
-        public string? DeleveryDate;
+        public string? Img { get; set; }
+        public string? ProductDescription { get; set; }
+        public string? Review { get; set; }
+        public int? NumberOfRating { get; set; }
+        public string? Price { get; set; }
+        public string? PriceSymbol { get; set; }
+        public string? DeleveryDate { get; set; }
         public IElement? AddToCartBtn;
 
         public void Print()

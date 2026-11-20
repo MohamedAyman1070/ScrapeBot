@@ -6,7 +6,8 @@ namespace ScrapeBot.Core.DataExporters
 {
     public class ExcelExporter
     {
-        private const string PATH = "/Exported Data";
+        private static readonly string ExportDirectory =
+    Path.Combine(AppContext.BaseDirectory, "Exported Data");
         public async static Task Export<T>(IReadOnlyList<T> data, string fileName, CancellationToken ct = default)
         {
             using var wb = new XLWorkbook();
@@ -27,9 +28,9 @@ namespace ScrapeBot.Core.DataExporters
                 r++;
             }
 
-            Directory.CreateDirectory(PATH);
-            var destination = Path.Combine(PATH, fileName);
-
+            Directory.CreateDirectory(ExportDirectory);
+            var destination = Path.Combine(ExportDirectory, fileName + ".xlsx");
+           
             wb.SaveAs(destination);
         }
     }
