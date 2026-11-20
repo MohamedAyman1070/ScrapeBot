@@ -1,3 +1,4 @@
+using System.Reflection.Metadata;
 using System.Text.Json;
 using ClosedXML.Excel;
 
@@ -5,7 +6,8 @@ namespace ScrapeBot.Core.DataExporters
 {
     public class ExcelExporter
     {
-        public async static Task Export<T>(IReadOnlyList<T> data, string fileName, string path, CancellationToken ct = default)
+        private const string PATH = "/Exported Data";
+        public async static Task Export<T>(IReadOnlyList<T> data, string fileName, CancellationToken ct = default)
         {
             using var wb = new XLWorkbook();
             var ws = wb.AddWorksheet(typeof(T).Name);
@@ -25,7 +27,10 @@ namespace ScrapeBot.Core.DataExporters
                 r++;
             }
 
-            wb.SaveAs(path);
+            Directory.CreateDirectory(PATH);
+            var destination = Path.Combine(PATH, fileName);
+
+            wb.SaveAs(destination);
         }
     }
 }

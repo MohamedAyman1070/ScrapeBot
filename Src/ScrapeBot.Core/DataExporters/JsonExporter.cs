@@ -4,10 +4,15 @@ namespace ScrapeBot.Core.DataExporters
 {
     public class JsonExporter
     {
+        private const string PATH = "/Exported Data";
         public async static Task Export<T>(IReadOnlyList<T> data, string fileName, string path, CancellationToken ct = default)
         {
             var list = data.ToList();
-            await using var fs = File.Create(path);
+
+            Directory.CreateDirectory(PATH);
+            var destination = Path.Combine(PATH, fileName);
+
+            await using var fs = File.Create(destination);
             await JsonSerializer.SerializeAsync(fs, list, new JsonSerializerOptions
             {
                 WriteIndented = true
