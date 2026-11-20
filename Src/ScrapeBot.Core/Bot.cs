@@ -1,5 +1,6 @@
 ﻿
 using System.Globalization;
+using ScrapeBot.Core.DataExporters;
 
 namespace ScrapeBot.Core;
 
@@ -85,13 +86,13 @@ public class Bot
     {
         return _waitEngine.WaitForElementAsync(selector, condition, timeoutInSeconds, cancellationToken);
     }
-    public async Task WaitForPageLoadAsync(int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
+    public Task WaitForPageLoadAsync(int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
     {
-        await _waitEngine.WaitForPageLoadAsync(timeoutInSeconds, cancellationToken);
+        return _waitEngine.WaitForPageLoadAsync(timeoutInSeconds, cancellationToken);
     }
-    public async Task WaitForURLContainsAsync(string urlFragment, int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
+    public Task WaitForURLContainsAsync(string urlFragment, int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
     {
-        await _waitEngine.WaitForURLContainsAsync(urlFragment, timeoutInSeconds, cancellationToken);
+        return _waitEngine.WaitForURLContainsAsync(urlFragment, timeoutInSeconds, cancellationToken);
     }
     public Task RetryAsync(Func<Task> func, int attempts = 3, Func<Exception, Task>? onFailure = null, int delayMs = 500, CancellationToken cancellationToken = default)
     {
@@ -101,6 +102,16 @@ public class Bot
     {
         return _retryEngine.RetryAsync(func, attempts, onFailure, delayMs, cancellationToken);
     }
+
+    public Task ExportToExcel<T>(IReadOnlyList<T> data, string fileName, string path, CancellationToken ct = default)
+    {
+        return ExcelExporter.Export(data, fileName, path, ct);
+    }
+    public Task ExportJson<T>(IReadOnlyList<T> data, string fileName, string path, CancellationToken ct = default)
+    {
+        return JsonExporter.Export(data, fileName, path, ct);
+    }
+
     // public Task<T> WaitForAsync<T>(Func<Task<T>> func, int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
     // {
     //     return _waitEngine.WaitForAsync(func, timeoutInSeconds, cancellationToken);
