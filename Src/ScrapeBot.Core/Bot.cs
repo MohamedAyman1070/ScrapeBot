@@ -103,15 +103,19 @@ public class Bot
         return _retryEngine.RetryAsync(func, attempts, onFailure, delayMs, cancellationToken);
     }
 
-    public Task ExportToExcel<T>(IReadOnlyList<T> data, string fileName, string path, CancellationToken ct = default)
+    public Task ExportToExcel<T>(IReadOnlyList<T> data, string fileName, CancellationToken ct = default)
     {
-        return ExcelExporter.Export(data, fileName, path, ct);
+        return ExcelExporter.Export(data, fileName, ct);
     }
-    public Task ExportJson<T>(IReadOnlyList<T> data, string fileName, string path, CancellationToken ct = default)
+    public Task ExportJson<T>(IReadOnlyList<T> data, string fileName, CancellationToken ct = default)
     {
-        return JsonExporter.Export(data, fileName, path, ct);
+        return JsonExporter.Export(data, fileName, ct);
     }
 
+    public Task ExecuteScript(string script)
+    {
+        return _browserDriver.ExecuteScript(script);
+    }
     // public Task<T> WaitForAsync<T>(Func<Task<T>> func, int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
     // {
     //     return _waitEngine.WaitForAsync(func, timeoutInSeconds, cancellationToken);
