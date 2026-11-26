@@ -20,6 +20,6 @@ namespace ScrapeBot.Core
         Task<byte[]> TakeScreenshotAsync(CancellationToken cancellationToken = default);
 
         Task<string> GetPageSourceAsync(CancellationToken cancellationToken = default);
-
+        Task ExecuteScript();
     }
 }
