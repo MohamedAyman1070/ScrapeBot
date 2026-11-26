@@ -414,11 +414,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\C#\\Selenium\\ScrapeBot\\Src\\ScrapeBot.Selenium\\ScrapeBot.Selenium.csproj",
+      "projectUniqueName": "D:\\C#\\Selenium\\ScrapeBot\\src\\ScrapeBot.Selenium\\ScrapeBot.Selenium.csproj",
       "projectName": "ScrapeBot.Selenium",
-      "projectPath": "D:\\C#\\Selenium\\ScrapeBot\\Src\\ScrapeBot.Selenium\\ScrapeBot.Selenium.csproj",
+      "projectPath": "D:\\C#\\Selenium\\ScrapeBot\\src\\ScrapeBot.Selenium\\ScrapeBot.Selenium.csproj",
       "packagesPath": "C:\\Users\\20106\\.nuget\\packages\\",
-      "outputPath": "D:\\C#\\Selenium\\ScrapeBot\\Src\\ScrapeBot.Selenium\\obj\\",
+      "outputPath": "D:\\C#\\Selenium\\ScrapeBot\\src\\ScrapeBot.Selenium\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -440,8 +440,8 @@
         "net9.0": {
           "targetAlias": "net9.0",
           "projectReferences": {
-            "D:\\C#\\Selenium\\ScrapeBot\\Src\\ScrapeBot.Core\\ScrapeBot.Core.csproj": {
-              "projectPath": "D:\\C#\\Selenium\\ScrapeBot\\Src\\ScrapeBot.Core\\ScrapeBot.Core.csproj"
+            "D:\\C#\\Selenium\\ScrapeBot\\src\\ScrapeBot.Core\\ScrapeBot.Core.csproj": {
+              "projectPath": "D:\\C#\\Selenium\\ScrapeBot\\src\\ScrapeBot.Core\\ScrapeBot.Core.csproj"
             }
           }
         }
