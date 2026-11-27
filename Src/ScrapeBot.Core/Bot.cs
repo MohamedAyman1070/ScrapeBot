@@ -116,6 +116,23 @@ public class Bot
     {
         return _browserDriver.ExecuteScript(script);
     }
+    public Task ScrollFor(int durationTimeInMS, int timeBetweenEachInMS = 300)
+    {
+        string script = "setInterval(() => {" +
+            "window.scrollBy({" +
+                "top: document.body.scrollHeight," +
+                "behavior: 'smooth'" +
+            "});" +
+
+            "const startTime = Date.now();" +
+            $"if (Date.now() - startTime >= {durationTimeInMS})" +
+                    "{clearInterval(scrollInterval);}" +
+
+            $"}},{timeBetweenEachInMS});";
+
+        return ExecuteScript(script);
+    }
+
     // public Task<T> WaitForAsync<T>(Func<Task<T>> func, int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
     // {
     //     return _waitEngine.WaitForAsync(func, timeoutInSeconds, cancellationToken);
