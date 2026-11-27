@@ -112,6 +112,10 @@ public class Bot
         return JsonExporter.Export(data, fileName, ct);
     }
 
+    public Task ExecuteScript(string script)
+    {
+        return _browserDriver.ExecuteScript(script);
+    }
     // public Task<T> WaitForAsync<T>(Func<Task<T>> func, int timeoutInSeconds = 3, CancellationToken cancellationToken = default)
     // {
     //     return _waitEngine.WaitForAsync(func, timeoutInSeconds, cancellationToken);
