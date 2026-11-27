@@ -113,9 +113,9 @@ public class SeleniumBrowserDriver : IBrowserDriver
         return Driver.PageSource;
     }
 
-    public void ExecuteScript(string script)
+    public Task ExecuteScript(string script)
     {
-        Driver
-        .ExecuteJavaScript(script);
+        return Task.Run(() => Driver
+        .ExecuteJavaScript(script));
     }
 }
