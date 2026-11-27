@@ -1,18 +1,26 @@
 # ScrapeBot
 
-ScrapeBot is a small C# browser-automation library built on Selenium WebDriver. It separates the bot-facing API from the Selenium implementation and includes a console application that demonstrates browser navigation and interaction.
+ScrapeBot is a C# browser-automation library built on Selenium WebDriver. Its core project defines the bot-facing API, while the Selenium project supplies the browser implementation. The repository is currently developing its V2 feature set; it is not yet published as a NuGet package.
 
-> **Version 1 status:** early, pre-release. The core browser-control and single-element interaction paths are implemented, but some declared APIs are incomplete. See [Development log](DEVLOG.md) before relying on it.
+## V2 highlights
+
+- Async browser and element operations, with cancellation-token support.
+- Element lookup at the page or nested-element level, including multiple results and optional lookup with `TryFind`.
+- Waits for element conditions, page load, and URL fragments.
+- Retry helpers with configurable attempt count, fixed delay, and a final-failure callback.
+- Element state and HTML access, JavaScript execution, and smooth scrolling.
+- JSON and Excel data exporters.
+- `AmazonBot`, a reliable end-to-end demo/reference bot showing search, extraction, and export.
 
 ## Requirements
 
 - .NET 9 SDK
-- A supported browser installed on the machine: Google Chrome, Microsoft Edge, or Mozilla Firefox
-- Internet access for Selenium Manager to resolve a matching WebDriver when needed
+- Google Chrome installed for the Amazon demo (other providers are available in the library)
+- Internet access and a reachable Amazon Egypt site for the live demo
 
-Brave is also represented by a provider, but its executable path is currently hard-coded for the original development environment; update that path before using the provider on another machine.
+Selenium Manager resolves a matching WebDriver when needed. The Brave provider currently uses a development-machine-specific executable path and needs configuration before use elsewhere.
 
-## Build and run the console demo
+## Build and run the demo
 
 From the repository root:
 
@@ -21,11 +29,11 @@ dotnet build Apps/ScrapeBot.ConsoleApp/ScrapeBot.ConsoleApp.csproj
 dotnet run --project Apps/ScrapeBot.ConsoleApp/ScrapeBot.ConsoleApp.csproj
 ```
 
-The console program currently configures an incognito Chrome browser, opens `amazon.eg`, and searches for “laptop.”.
+The console app runs `AmazonBot`: it opens Amazon Egypt in an incognito Chrome session, searches for laptops, collects product-card data, and exports JSON and Excel files beneath the app's output directory (`Exported Data`). Amazon can change its markup or availability, so the demo requires a working network connection and may need selector updates if the site changes.
 
 ## Use ScrapeBot from C#
 
-The projects currently live in this repository; they are not yet published as NuGet packages. Add project references to `ScrapeBot.Core` and `ScrapeBot.Selenium`, then use the API like this:
+Add project references to `ScrapeBot.Core` and `ScrapeBot.Selenium`:
 
 ```csharp
 using ScrapeBot.Core;
@@ -34,68 +42,74 @@ using ScrapeBot.Selenium.BrowserProvider.Providers;
 
 var browser = new ChromeProvider();
 browser.WithIncognito();
-
 var bot = new Bot(new SeleniumEngine(browser));
 
 try
 {
-    bot.Start();
-    bot.Navigate("https://example.com");
+    await bot.StartAsync();
+    await bot.NavigateAsync("https://example.com");
 
-    Console.WriteLine(bot.GetWindowTitle());
-    Console.WriteLine(bot.Find("css=h1").GetText());
+    Console.WriteLine(await bot.GetWindowTitleAsync());
+    var heading = await bot.FindAsync("css=h1");
+    Console.WriteLine(await heading.GetTextAsync());
 
-    bot.Find("css=a").Click();
+    var link = await bot.FindAsync("css=a");
+    await link.ClickAsync();
 }
 finally
 {
-    bot.Quit();
+    await bot.QuitAsync();
 }
 ```
 
-`Start()` creates the browser session. `Close()` and `Stop()` both close the current browser window; call `Quit()` when finished to terminate the whole session.
+`StartAsync()` opens the browser session. `StopAsync()` closes the current window; `QuitAsync()` terminates the browser session.
 
 ### Finding elements
 
-`Bot.Find(selector)` returns one element. The selector formats currently supported are:
+`FindAsync` returns one element, `FindManyAsync` returns all matches, and `TryFindAsync` returns `null` when an optional element is absent. Element objects support the same lookup methods for searching within an element.
 
-| Format        | Example                          | Meaning                            |
-| ------------- | -------------------------------- | ---------------------------------- |
-| CSS (default) | `#login` or `button.primary`     | CSS selector                       |
-| Explicit CSS  | `css=#login`                     | CSS selector                       |
-| ID            | `id=login`                       | Element ID                         |
-| XPath         | `xpath=//button[@type='submit']` | XPath expression                   |
-| Text          | `text=Sign in`                   | Element with exactly matching text |
+| Format | Example | Meaning |
+| --- | --- | --- |
+| CSS (default) | `#login` or `button.primary` | CSS selector |
+| Explicit CSS | `css=#login` | CSS selector |
+| ID | `id=login` | Element ID |
+| XPath | `xpath=//button[@type='submit']` | XPath expression |
+| Text | `text=Sign in` | Exact text selector |
 
-### Available operations
+### Waits, retries, and exports
 
-- Browser: `Start`, `Stop`, `Close`, `Quit`, `Navigate`, `Back`, `Forward`, `Refresh`
-- Browser information: `GetCurrentUrl`, `GetWindowTitle`, `TakeScreenshot`
-- Single element: `GetText`, `GetAttribute`, `Click`, `Type`
+- `WaitForElementAsync` supports `Visible`, `Enabled`, `Exists`, and `TextContains` conditions.
+- `WaitForPageLoadAsync` and `WaitForURLContainsAsync` cover common navigation waits.
+- `RetryAsync` retries an operation using a configurable attempt count and fixed delay; it does not currently provide exponential backoff.
+- `ExportJson` and `ExportToExcel` write data under `Exported Data` in the application's output directory.
+- `TakeScreenshotAsync` returns PNG bytes. Screenshots are explicit; they are not automatically captured on failure.
 
-`TakeScreenshot()` returns PNG image bytes; for example, save them with `File.WriteAllBytes("page.png", bot.TakeScreenshot())`.
+### Thread safety
+
+The Selenium browser and wait engines use the same WebDriver session, and Selenium WebDriver is not thread-safe. Do not run overlapping operations through the same `Bot`/`SeleniumEngine` session, even when calling async APIs. For parallel browser work, create a separate bot and browser session per worker. This limitation is specific to the shared Selenium engine/session; it is not a blanket claim that every ScrapeBot helper is unsafe to use concurrently.
 
 ## Project layout
 
 ```text
 Apps/
-  ScrapeBot.ConsoleApp/   Console demonstration
+  ScrapeBot.ConsoleApp/   Console app and Amazon demo bot
 Src/
-  ScrapeBot.Core/         Bot and browser/element abstractions
-  ScrapeBot.Selenium/     Selenium-backed driver, locator, elements, providers
+  ScrapeBot.Core/         Bot API, abstractions, waits/retries, exporters
+  ScrapeBot.Selenium/     Selenium browser, element, locator, and wait engines
 notes/                    Development and project notes
+tests/                    Reserved test-project directory (no test sources yet)
 ```
 
 ## Current limitations
 
-- `FindMany()` and `IElement.SendKeys()` are declared but currently throw `NotImplementedException`.
-- There is no built-in waiting, retry, or synchronization API. Page timing must be handled by the caller.
-- The console demo is a fixed example, not a configurable command-line scraper.
-- Brave's executable path is not portable as currently configured.
-- No automated test project is currently included.
+- Selenium is the implemented browser backend. Brave's executable path is not portable as currently configured.
+- The Amazon example is a reference/demo workflow, not a configurable general-purpose scraper; site changes can affect it.
+- Retry delay is fixed, and screenshots are not automatically attached to failures.
+- No test sources, CI workflow, or NuGet packages are currently included in the repository.
+- V2 does not include proxy/profile management, browser-session concurrency, queues, rate limiting, plugins, or site adapters.
 
 ScrapeBot is intended for authorized automation. Check a website's terms and applicable rules before automating access to it.
 
 ## Development status
 
-See [DEVLOG.md](DEVLOG.md) for the implemented V1 scope, known gaps, and next steps.
+See [DEVLOG.md](DEVLOG.md) for the V2 implementation status and possible V3 direction.

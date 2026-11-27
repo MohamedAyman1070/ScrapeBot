@@ -1,40 +1,44 @@
 # ScrapeBot development log
 
-This log describes the repository's current V1 state. It is a status record, not a promise that planned features are already implemented.
+This log records the implementation present in the repository. V2 is the current development scope, not a claim that a V2 release has shipped.
 
-## V1 — current pre-release
+## V2 — implemented
 
-### Implemented
+- Added async browser controls and element APIs, including cancellation-token parameters.
+- Added page-level and nested `FindAsync`, `FindManyAsync`, and `TryFindAsync` lookup. `TryFindAsync` supports expected absence without treating it as an error.
+- Added element text, attribute, HTML, tag, visibility, enabled, clickability, and text-check operations.
+- Added waits for element conditions (`Visible`, `Enabled`, `Exists`, `TextContains`), page load, and URL fragments.
+- Added retry helpers for operations with or without a result, configurable attempts and fixed delay, cancellation, and a final-failure callback.
+- Added path-aware `ElementNotFoundException` messages to help identify where a lookup failed.
+- Added JSON and Excel data exporters.
+- Added JavaScript execution and a scrolling helper.
+- Added the Amazon Egypt example bot. It searches for products, extracts product-card fields, and exports the results as JSON and Excel. `AmazonBot` is the recommended reliable end-to-end demo/reference workflow; it still depends on network access and Amazon's current page structure.
 
-- Created `ScrapeBot.Core` abstractions for the bot, browser driver, browser engine, locator, and element.
-- Added `Bot` operations for starting and stopping browser sessions, navigation, refresh, current URL, title, screenshots, and finding one element.
-- Added a Selenium implementation in `ScrapeBot.Selenium`, including browser driver, locator, and element wrappers.
-- Added providers for Chrome, Edge, Firefox, and Brave.
-- Added browser option helpers for incognito, headless, mute audio, disable GPU, and disable extensions.
-- Implemented single-element lookup using CSS selectors (including the default selector format), explicit CSS, IDs, XPath, and exact text.
-- Implemented element text and attribute retrieval, clicking, and typing through `Type`.
-- Added a console demonstration that searches Amazon Egypt for “laptop” using Brave.
+## V2 — remaining gaps and limitations
 
-### Incomplete or known limitations
+- Automatic screenshot-on-failure handling is not implemented. Screenshots can be requested explicitly.
+- Retries use a fixed delay; exponential backoff is not implemented.
+- The projects target .NET 9 and are not published as NuGet packages.
+- The Brave provider uses a development-machine-specific executable path.
+- The Amazon scraper is an example rather than a configurable, general-purpose scraping framework; external site changes may require selector adjustments.
+- Proxy and profile abstractions, concurrency/session management, job queues, rate limiting, plugins, and site adapters remain outside V2.
 
-- `FindMany()` and `SendKeys()` are present in the public abstractions but throw `NotImplementedException`.
-- There are no built-in explicit waits, retries, or page synchronization helpers.
-- The Brave provider currently uses an executable path specific to its original development environment.
-- The console demo is hard-coded rather than driven by command-line arguments or configuration.
-- No automated test project is included, and no cross-browser compatibility testing is represented by this repository state.
-- The projects target .NET 9 and are not currently packaged as NuGet libraries.
+## Thread-safety note — Selenium engines
 
-### Direction for future work
+The Selenium browser driver and wait engine operate on the same WebDriver session. Selenium WebDriver is not thread-safe, so calls made through a single `Bot`/`SeleniumEngine` session must be serialized; do not overlap browser or wait operations from multiple threads/tasks. The async method shape does not make a shared WebDriver safe for concurrent access. Use an independent bot and browser session for each parallel worker. This note is scoped to the Selenium-backed engines and their shared session, not a blanket statement about every ScrapeBot feature or helper.
 
-The project notes describe possible follow-on work such as waits and retry policies, reusable actions, session management, challenge handling, extraction helpers, and logging. These are ideas for later versions; they are not part of the current V1 implementation.
+## Possible V3 direction
+
+These are ideas from the project notes, not committed V3 promises:
+
+- Browser profiles/session storage and cookie import/export.
+- Challenge handling through an `IChallengeHandler`.
+- Higher-level extraction helpers, including tables, pagination, and infinite scroll.
+- Download management and structured `ILogger` integration.
+- Automatic screenshots on failure.
+- Proxy support and managed concurrency, queues, and rate limiting.
+- Plugins, site adapters, and possible Appium support.
 
 ## Development history
 
-The available Git history shows the work progressing through the core abstraction and Selenium implementation, then element interaction support:
-
-1. Defined the core driver, engine, locator, and element abstractions and wired them to a Selenium engine.
-2. Added Selenium-backed driver and locator behavior and introduced browser providers.
-3. Implemented element typing, then completed click and attribute retrieval.
-4. Merged the Selenium implementation into the `develop` branch.
-
-The history does not establish release dates or a published V1 release, so this log intentionally does not assign dates or claim a release has shipped.
+The available Git history shows the work progressing through the core abstractions, Selenium integration, element interaction, then later async operations and utilities. The history does not establish a published release or release date, so this log does not assign dates or claim a release has shipped.
