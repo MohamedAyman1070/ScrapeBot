@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "HlPdlUmJ7wo=",
+  "dgSpecHash": "frdheSOd64Q=",
   "success": true,
-  "projectFilePath": "D:\\C#\\Selenium\\ScrapeBot\\src\\ScrapeBot.Core\\ScrapeBot.Core.csproj",
+  "projectFilePath": "D:\\C#\\Selenium\\ScrapeBot\\Src\\ScrapeBot.Core\\ScrapeBot.Core.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\20106\\.nuget\\packages\\closedxml\\0.105.1\\closedxml.0.105.1.nupkg.sha512",
     "C:\\Users\\20106\\.nuget\\packages\\closedxml.parser\\2.0.0\\closedxml.parser.2.0.0.nupkg.sha512",
