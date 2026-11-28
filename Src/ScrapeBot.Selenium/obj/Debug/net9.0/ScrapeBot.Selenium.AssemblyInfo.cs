@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ScrapeBot.Selenium")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+af84fb24540a9fc2da41e6aa01917a9eff387304")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+06b7ca9e9e225612725d1f3f9587378d74882a10")]
 [assembly: System.Reflection.AssemblyProductAttribute("ScrapeBot.Selenium")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ScrapeBot.Selenium")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

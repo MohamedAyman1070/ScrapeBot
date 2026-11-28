@@ -1,4 +1,6 @@
-﻿using ScrapeBot.Core;
+﻿using ScrapeBot.Apps.bots.Amazon;
+using ScrapeBot.Apps.bots.TempMail;
+using ScrapeBot.Core;
 using ScrapeBot.Selenium;
 using ScrapeBot.Selenium.BrowserProvider;
 using ScrapeBot.Selenium.BrowserProvider.Providers;
@@ -24,14 +26,49 @@ string URL2 = "http://youtube.com";
 string URL3 = "http://amazon.eg";
 string URL4 = "http://facebook.com";
 
-Bot bot = new Bot(engine);
+
+// Bot bot = new Bot(engine);
 
 
-bot.Start();
+// bot.Start();
 
 
 
-bot.Navigate(URL3);
-System.Threading.Thread.Sleep(2000);
-bot.Find(".nav-input.nav-progressive-attribute").Type("laptop");
-bot.Find("id=nav-search-submit-button").Click();
+
+// bot.Navigate(URL3);
+// bot.WaitForPageLoad();
+// System.Threading.Thread.Sleep(2000);
+// bot.WaitForElement(".nav-input.nav-progressive-attribute").Type("laptop");
+// bot.Find("id=nav-search-submit-button").Click();
+// var div = bot.WaitForElement(".s-title-instructions-style");
+// Console.WriteLine("print element = " + div.GetAttribute("outerHTML"));
+
+
+
+// var anchor = div.FindMany(".a-link-normal");
+// var span = anchor.First().Find("name=span");
+// Console.WriteLine("Text = " + span.GetText());
+
+// var h2 = anchor.Last().Find(".a-size-base-plus.a-spacing-none.a-color-base.a-text-normal");
+
+// var span2 = h2.Find("name=span");
+
+// Console.WriteLine("Text = " + span2.GetText());
+
+
+
+AmazonBot amazonBot = new AmazonBot();
+
+await amazonBot.OpenAsync();
+try
+{
+    await amazonBot.SearchAsync("laptops");
+    await amazonBot.RunAsync();
+}
+finally
+{
+    await amazonBot.StopAsync();
+}
+
+// TempMailBot tempMailBot = new TempMailBot();
+// await tempMailBot.run();

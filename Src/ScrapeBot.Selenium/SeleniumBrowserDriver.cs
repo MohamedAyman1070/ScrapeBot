@@ -7,7 +7,7 @@ namespace ScrapeBot.Selenium;
 
 public class SeleniumBrowserDriver : IBrowserDriver
 {
-    private BrowserProviderBase _browserProvider ;
+    private readonly BrowserProviderBase _browserProvider;
     private IWebDriver? _driver;
     private IWebDriver Driver =>
         _driver ?? throw new InvalidOperationException("Call Open() before using the driver.");
@@ -16,12 +16,45 @@ public class SeleniumBrowserDriver : IBrowserDriver
         _browserProvider = browserProvider;
     }
 
+    public Task OpenAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(Open, cancellationToken);
+
+    public Task CloseAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(Close, cancellationToken);
+
+    public Task NavigateAsync(string url, CancellationToken cancellationToken = default) =>
+        Task.Run(() => Navigate(url), cancellationToken);
+
+    public Task BackAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(Back, cancellationToken);
+
+    public Task QuitAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(Quit, cancellationToken);
+
+    public Task ForwardAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(Forward, cancellationToken);
+
+    public Task<string> GetCurrentUrlAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(GetCurrentUrl, cancellationToken);
+
+    public Task<string> GetWindowTitleAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(GetWindowTitle, cancellationToken);
+
+    public Task RefreshAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(Refresh, cancellationToken);
+
+    public Task<byte[]> TakeScreenshotAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(TakeScreenshot, cancellationToken);
+
+    public Task<string> GetPageSourceAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(GetPageSource, cancellationToken);
+
     public void Open()
     {
         _driver = _driver ?? _browserProvider.CreateDriver();
     }
 
-    
+
     public void Back()
     {
         Driver.Navigate().Back();
@@ -70,9 +103,19 @@ public class SeleniumBrowserDriver : IBrowserDriver
     {
         return Driver.TakeScreenshot().AsByteArray;
     }
-    public IWebDriver GetDriver()
+    internal IWebDriver GetDriver()
     {
         return Driver;
     }
-   
+
+    public string GetPageSource()
+    {
+        return Driver.PageSource;
+    }
+
+    public Task ExecuteScript(string script)
+    {
+        return Task.Run(() => Driver
+        .ExecuteJavaScript(script));
+    }
 }

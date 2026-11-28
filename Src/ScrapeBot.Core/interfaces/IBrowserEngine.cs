@@ -4,5 +4,6 @@ namespace ScrapeBot.Core
     {
         public IBrowserDriver GetDriver();
         public ILocator GetLocator();
+        public IWaitEngine GetWaitEngine();
     }
 }
